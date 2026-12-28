@@ -108,6 +108,10 @@ class Half:
 
     def target(self, j=None, ts=None):
         ms = int(self.g['timestamps_ms'][j]) if ts is None else int(ts)
+        if self.C.get('treated_target'):   # 775 matched-law twin: already-treated target (float32, grey/255 units), returned as is
+            if not hasattr(self, '_tt'):
+                z = np.load(self.C['treated_target'][self.half]); self._tt = {int(m): i for i, m in enumerate(z['ms'])}; self._ttimg = z['target']
+            return torch.from_numpy(self._ttimg[self._tt[ms]]).to(DEV).double()
         if self.C.get('synthetic'):   # 763 simulated twin: synthetic raw frame (float16) instead of the PNG; same treatment below
             if not hasattr(self, '_syn'):
                 z = np.load(self.C['synthetic'][self.half]); self._syn = {int(m): i for i, m in enumerate(z['ms'])}; self._synimg = z['img']
