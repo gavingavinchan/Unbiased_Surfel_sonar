@@ -210,7 +210,13 @@ class Trainer:
         self.H, self.M, self.seed, self.E = H, M, seed, energy
         for _, t in M.params():
             t.requires_grad_(True)
-        self.opt = torch.optim.Adam([dict(params=[t], lr=LR[k], name=k) for k, t in M.params()], betas=(.9, .999), eps=1e-15)
+        # 777: optional config key geometry_eps = {half: {xyz|rotation|scaling: eps}} sets Adam eps of the geometry groups only.
+        # Absent -> the 771 construction exactly (every group eps=1e-15). Opacity/points never take a geometry eps.
+        ge = (getattr(H, 'C', None) or {}).get('geometry_eps')
+        ge = ge[H.half] if ge else {}
+        assert set(ge) <= {'xyz', 'rotation', 'scaling'}, ge
+        self.opt = torch.optim.Adam([dict(params=[t], lr=LR[k], name=k, **({'eps': float(ge[k])} if k in ge else {})) for k, t in M.params()],
+                                    betas=(.9, .999), eps=1e-15)
         self.updates = 0
         self.perm_epoch = -1
         self.clamp_hits = dict(scale=0, opacity=0, points=0)
