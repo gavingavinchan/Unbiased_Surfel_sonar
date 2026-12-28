@@ -18,7 +18,7 @@ from diff_surfel_rasterization import GaussianRasterizationSettings, GaussianRas
 from scene.gaussian_model import GaussianModel
 from utils.sh_utils import eval_sh
 from utils.point_utils import depth_to_normal, sonar_ranges_to_points, sonar_points_to_normals
-from utils.sonar_utils import get_scaled_world_to_view_transform, declared_elevation_interval
+from utils.sonar_utils import get_scaled_world_to_view_transform
 
 def render(viewpoint_camera, pc : GaussianModel, pipe, bg_color : torch.Tensor, scaling_modifier = 1.0, override_color = None):
     """
@@ -204,7 +204,7 @@ def sonar_project_points(points_world, viewpoint_camera, sonar_config, scale_fac
       - in_bounds: physical grid support, including border cells
       - valid: in_fov & in_front & in_bounds
     """
-    from utils.sonar_utils import resolve_sonar_extrinsic, sonar_aperture_masks
+    from utils.sonar_utils import resolve_sonar_extrinsic, sonar_aperture_masks, declared_elevation_interval
     sonar_extrinsic = resolve_sonar_extrinsic(sonar_config, sonar_extrinsic)
     points_sonar, _ = _transform_world_points_to_sonar_frame(
         # Quantized return-bin checks are discontinuous at integer rows. Use
@@ -388,6 +388,7 @@ def _sonar_config_values(sonar_config):
     if half_azimuth_rad is None:
         half_azimuth_rad = math.radians(float(getattr(sonar_config, "azimuth_fov", 120.0)) * 0.5)
 
+    from utils.sonar_utils import declared_elevation_interval
     half_elevation_rad = getattr(sonar_config, "half_elevation_rad", None)
     if half_elevation_rad is None:
         half_elevation_rad = math.radians(float(getattr(sonar_config, "elevation_fov", 20.0)) * 0.5)
@@ -1390,6 +1391,7 @@ def compute_fov_margin(range_vals, azimuth, elevation, sonar_config):
     # Angular margins (convert to linear distance at current range)
     # This approximation is accurate for small angles
     az_margin = (sonar_config.half_azimuth_rad - torch.abs(azimuth)) * range_vals
+    from utils.sonar_utils import declared_elevation_interval
     iv = declared_elevation_interval(sonar_config)
     if iv is None:
         el_margin = (sonar_config.half_elevation_rad - torch.abs(elevation)) * range_vals
@@ -1466,7 +1468,7 @@ def render_sonar(
         - visibility_filter: Boolean mask of visible surfels
         - viewspace_points: Screen-space point positions for gradients
     """
-    from utils.sonar_utils import resolve_sonar_extrinsic, sonar_aperture_masks
+    from utils.sonar_utils import resolve_sonar_extrinsic, sonar_aperture_masks, declared_elevation_interval
     sonar_extrinsic = resolve_sonar_extrinsic(sonar_config, sonar_extrinsic)
     device = pc.get_xyz.device
     runtime_contract = resolve_sonar_render_contract()
