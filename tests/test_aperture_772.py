@@ -15,6 +15,26 @@ from utils.sonar_utils import (SonarConfig, declared_elevation_interval, elevati
 ENV = "SONAR_ELEVATION_APERTURE_UP_DEG"
 
 
+def _renderer():
+    """CPU CI has no compiled CUDA extensions; stub them as tests/test_visibility_770.py does."""
+    import importlib.util, types
+    def missing(name):
+        try:
+            return importlib.util.find_spec(name) is None
+        except ModuleNotFoundError:
+            return True
+    if missing('diff_surfel_rasterization'):
+        stub = types.ModuleType('diff_surfel_rasterization')
+        stub.GaussianRasterizationSettings = stub.GaussianRasterizer = object
+        sys.modules['diff_surfel_rasterization'] = stub
+    if missing('simple_knn') or missing('simple_knn._C'):
+        pkg = types.ModuleType('simple_knn'); ext = types.ModuleType('simple_knn._C')
+        ext.distCUDA2 = None; pkg._C = ext
+        sys.modules['simple_knn'] = pkg; sys.modules['simple_knn._C'] = ext
+    import gaussian_renderer as GR
+    return GR
+
+
 def cfg():
     return SonarConfig(device="cpu")
 
@@ -58,7 +78,7 @@ def test_declared_closed_boundary_is_lattice_rounded(monkeypatch):
 
 def test_overlap_bins_partition_declared_interval(monkeypatch):
     monkeypatch.setenv(ENV, "-25.5,10.5")
-    import gaussian_renderer as GR
+    GR = _renderer()
     lo, hi = declared_elevation_interval(cfg())
     centre = torch.tensor([0.5 * (lo + hi)], dtype=torch.float64)
     sig = torch.tensor([1e-4], dtype=torch.float64)
@@ -70,7 +90,7 @@ def test_overlap_bins_partition_declared_interval(monkeypatch):
 
 
 def test_projection_valid_uses_declared_interval(monkeypatch):
-    import gaussian_renderer as GR
+    GR = _renderer()
     from types import SimpleNamespace
     pts = []
     for el_up in (-25.6, -25.4, -15.0, 10.4, 10.6):
