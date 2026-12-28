@@ -117,42 +117,60 @@ def ray_depth_visibility(centres, tangent_u, tangent_v, scales, reflectance, rep
         q=tuple(A*p[l]/B-cj[l] for l in range(3))
         hit=(-hj[0]<=_dot(q,uj)<hj[0] and -hj[1]<=_dot(q,vj)<hj[1])
         return hit,hit and A==B,hit and (B-A)*B>0
+    # Exact-support broad phase only; no quadrature, predicate, or acoustic change.
+    # Every rectangle point lies inside centre +/- h0*u +/- h1*v, hence inside
+    # radius h0*|u|+h1*|v|. Cone half angle is asin(radius/|centre|).
+    cn = c.norm(dim=-1)
+    radius = half[:,0]*u.norm(dim=-1) + half[:,1]*v.norm(dim=-1)
+    cone = torch.asin((radius/cn.clamp_min(1e-300)).clamp(max=1))
+    directions = c/cn[:,None].clamp_min(1e-300)
     weights = torch.zeros(len(points),device=c.device,dtype=torch.float64)
     invalid=0; hidden_count=0; tie_count=0; max_filter=0.
     for start in range(0,len(points),256):
         p=points[start:start+256]; pe=penv[start:start+256]; src=source[start:start+256]
-        B=p@n.T; be=pe@nab.T
-        D=(p[:,None,:]-c[None,:,:])
+        i0=int(src[0])
+        dots=directions@directions[i0]
+        angular=cone+cone[i0]
+        keep=(dots >= torch.cos(angular.clamp(max=math.pi))-1e-6) | (cn<=radius) | (cn[i0]<=radius[i0])
+        keep = keep | (~torch.isfinite(dots)) | (~torch.isfinite(angular)) | (~torch.isfinite(cn)) | (~torch.isfinite(radius))
+        if not bool(torch.isfinite(cn[i0]) & torch.isfinite(radius[i0])):
+            keep = torch.ones_like(keep)
+        keep[i0]=True
+        js_keep=torch.nonzero(keep).flatten()
+        local_src=int(torch.nonzero(js_keep==i0)[0])
+        cj,uj,vj,nj,hj,nabj,aj,aej,rhoj=[x[js_keep] for x in (c,u,v,n,half,nab,aa,aenv,rho)]
+        B=p@nj.T; be=pe@nabj.T
+        D=(p[:,None,:]-cj[None,:,:])
         # Direct residual avoids subtracting two almost equal plane offsets.
-        nearval=(D*n[None,:,:]).sum(-1)
-        de=gamma*(be+aenv[None,:])
+        nearval=(D*nj[None,:,:]).sum(-1)
+        de=gamma*(be+aej[None,:])
         sg=torch.where(B>=0,1.,-1.)
-        A=aa[None,:].expand_as(B); ae=aenv[None,:].expand_as(B)
+        A=aj[None,:].expand_as(B); ae=aej[None,:].expand_as(B)
         # Q = A (p-c) - (B-A)c, divided by B. Tangent coordinates
         # are tested after multiplying by positive |B|, avoiding grazing division.
-        qnum=A[:,:,None]*D-nearval[:,:,None]*c[None,:,:]
-        U=(qnum*u[None,:,:]).sum(-1)*sg
-        V=(qnum*v[None,:,:]).sum(-1)*sg
-        HB=half[None,:,:]*B.abs()[:,:,None]
-        ue=gamma*(ae*(pe@u.abs().T)+(be+2*ae)*(c.abs()*u.abs()).sum(-1)[None,:]+half[None,:,0]*be)
-        ve=gamma*(ae*(pe@v.abs().T)+(be+2*ae)*(c.abs()*v.abs()).sum(-1)[None,:]+half[None,:,1]*be)
+        qnum=A[:,:,None]*D-nearval[:,:,None]*cj[None,:,:]
+        U=(qnum*uj[None,:,:]).sum(-1)*sg
+        V=(qnum*vj[None,:,:]).sum(-1)*sg
+        HB=hj[None,:,:]*B.abs()[:,:,None]
+        ue=gamma*(ae*(pe@uj.abs().T)+(be+2*ae)*(cj.abs()*uj.abs()).sum(-1)[None,:]+hj[None,:,0]*be)
+        ve=gamma*(ae*(pe@vj.abs().T)+(be+2*ae)*(cj.abs()*vj.abs()).sum(-1)[None,:]+hj[None,:,1]*be)
         pos=A*sg; dep=nearval*sg
-        cover=(B!=0)&(pos>0)&(U>=-HB[:,:,0])&(U<HB[:,:,0])&(V>=-HB[:,:,1])&(V<HB[:,:,1])&(rho[None,:]>0)
+        cover=(B!=0)&(pos>0)&(U>=-HB[:,:,0])&(U<HB[:,:,0])&(V>=-HB[:,:,1])&(V<HB[:,:,1])&(rhoj[None,:]>0)
         # If any necessary inequality is certainly false, no exact work needed.
-        possible=(pos>=-gamma*ae)&(U+HB[:,:,0]>=-ue)&(HB[:,:,0]-U>=-ue)&(V+HB[:,:,1]>=-ve)&(HB[:,:,1]-V>=-ve)&(rho[None,:]>0)
+        possible=(pos>=-gamma*ae)&(U+HB[:,:,0]>=-ue)&(HB[:,:,0]-U>=-ue)&(V+HB[:,:,1]>=-ve)&(HB[:,:,1]-V>=-ve)&(rhoj[None,:]>0)
         uncertain_support=possible & ((B.abs()<=gamma*be)|(pos.abs()<=gamma*ae)|((U+HB[:,:,0]).abs()<=ue)|((HB[:,:,0]-U).abs()<=ue)|((V+HB[:,:,1]).abs()<=ve)|((HB[:,:,1]-V).abs()<=ve))
         near=cover&(dep>de); tie=torch.zeros_like(cover)
         ambiguous_depth=cover & (dep.abs()<=de)
         # Source identity only supplies its own constructed sample, not a semantic
         # equivalence class; all other candidates are tested geometrically.
         row=torch.arange(len(p),device=c.device)
-        uncertain_support[row,src]=False; ambiguous_depth[row,src]=False
+        uncertain_support[row,local_src]=False; ambiguous_depth[row,local_src]=False
         coinc=None
         if rep is not None:
             i0=int(src[0]); assert bool((src==i0).all())
             same,bnd=representation_coincidence(c,n_unit,half,rep[0],rep[1],i0)
             same[i0]=False
-            coinc=same[None,:].expand_as(cover)
+            coinc=same[js_keep][None,:].expand_as(cover)
             if bool(same.any()):
                 js=torch.nonzero(same).flatten()
                 rep_pairs+=int(js.numel())
@@ -171,15 +189,15 @@ def ray_depth_visibility(centres, tangent_u, tangent_v, scales, reflectance, rep
             # Coincident stored surfaces never occlude each other: covered samples tie.
             tie=cover&coinc; near=near&~coinc; ambiguous_depth=ambiguous_depth&~coinc
             for rr,jj in torch.nonzero(uncertain_support&coinc,as_tuple=False).cpu().tolist():
-                h,_,_=exact_hit(int(src[rr]),jj,(start+rr)%256); cover[rr,jj]=h; tie[rr,jj]=h
+                h,_,_=exact_hit(int(src[rr]),int(js_keep[jj]),(start+rr)%256); cover[rr,jj]=h; tie[rr,jj]=h
             uncertain_support=uncertain_support&~coinc
         for rr,jj in torch.nonzero(uncertain_support|ambiguous_depth,as_tuple=False).cpu().tolist():
             i=int(src[rr]); k=(start+rr)%256
-            if not bool(uncertain_support[rr,jj]) and same_plane(i,jj):
+            if not bool(uncertain_support[rr,jj]) and same_plane(i,int(js_keep[jj])):
                 tie[rr,jj]=True; near[rr,jj]=False
             else:
-                h,t,ne=exact_hit(i,jj,k);cover[rr,jj]=h;tie[rr,jj]=t;near[rr,jj]=ne
-        cover[row,src]=rho[src]>0; tie[row,src]=rho[src]>0; near[row,src]=False
+                h,t,ne=exact_hit(i,int(js_keep[jj]),k);cover[rr,jj]=h;tie[rr,jj]=t;near[rr,jj]=ne
+        cover[row,local_src]=rho[src]>0; tie[row,local_src]=rho[src]>0; near[row,local_src]=False
         # A source plane through the sonar has no positive-area ray-plane model.
         bad=(aa[src].abs()<=gamma*aenv[src])
         for rr in torch.nonzero(bad,as_tuple=False).flatten().cpu().tolist():
