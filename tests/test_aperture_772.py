@@ -15,6 +15,15 @@ from utils.sonar_utils import (SonarConfig, declared_elevation_interval, elevati
 ENV = "SONAR_ELEVATION_APERTURE_UP_DEG"
 
 
+@pytest.fixture(autouse=True)
+def _restore_modules():
+    """Stubs and renderer imports made by this module must not leak into later tests."""
+    before = set(sys.modules)
+    yield
+    for name in set(sys.modules) - before:
+        del sys.modules[name]
+
+
 def _renderer():
     """CPU CI has no compiled CUDA extensions; stub them as tests/test_visibility_770.py does."""
     import importlib.util, types
