@@ -12,12 +12,16 @@ cfg=build_debug_sonar_config({'SONAR_RANGE_ORIGIN':'.0488','SONAR_RANGE_SPAN':'3
 t=time.monotonic();torch.cuda.reset_peak_memory_stats();times=[];energies=[]
 for j,ms in enumerate(g['timestamps_ms']):
  guard();r=rows[int(ms)];T=S@np.array([[float(r[f'T{i}{k}']) for k in range(4)] for i in range(4)])
+ 
+ # Frozen working bearing: native column = (60 - azimuth + bearing)/120*256-.5.
+ # Rotate only the sensor coordinate axes about its own up direction; origin unchanged.
+ J=np.eye(4);J[:3,:3]=Rotation.from_euler('z',-1.8,degrees=True).as_matrix();T=T@J
  c=SimpleNamespace(image_height=200,image_width=256,world_view_transform=f(np.linalg.inv(T@BASIS).T))
  tt=time.monotonic()
  with torch.no_grad():F=GR.render_sonar(c,m,torch.zeros(3,device=dev),cfg,use_range_attenuation=False)['render'][0]
  torch.cuda.synchronize();times.append(time.monotonic()-tt);energies.append(float(F.square().double().sum()))
  out=dict(half=half,frames_total=len(g['timestamps_ms']),frames_complete=j+1,render_s=time.monotonic()-t,frame_seconds=times,energy=energies,peak_vram_bytes=torch.cuda.max_memory_allocated(),updates=0,channels=1,nnls=False,method='serial native frame rendering, one channel, frozen converted start',complete=(j+1==len(g['timestamps_ms'])),provision_s=300)
- dump(Path('outputs/profile_bound_B.json'),out)
+ dump(Path('outputs/profile_bound_B_bearing.json'),out)
  if j%10==0:print(j+1,out['render_s'],flush=True)
  if out['render_s']>300:break
 print(json.dumps({k:v for k,v in out.items() if k not in ['frame_seconds','energy']}),flush=True)
