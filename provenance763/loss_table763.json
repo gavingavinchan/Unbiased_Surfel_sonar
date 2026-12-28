@@ -1,0 +1,44 @@
+[
+ {
+  "half": "nov25_A",
+  "start": 0.3467427778800679,
+  "final": 0.33728598243102803,
+  "truth": 0.34136729623641654,
+  "final_below_truth": true
+ },
+ {
+  "half": "nov25_B",
+  "start": 0.34009514837317706,
+  "final": 0.32684590563075266,
+  "truth": 0.328014827212928,
+  "final_below_truth": true
+ },
+ {
+  "half": "dec8_A",
+  "start": 0.3272589337548416,
+  "final": 0.3044600430874873,
+  "truth": 0.3227156268748179,
+  "final_below_truth": true
+ },
+ {
+  "half": "dec8_B",
+  "start": 0.34222263679027876,
+  "final": 0.3158746920591634,
+  "truth": 0.32662691955623474,
+  "final_below_truth": true
+ },
+ {
+  "half": "nov18_A",
+  "start": 0.27171029659125107,
+  "final": 0.21999386207873212,
+  "truth": 0.2796109294237872,
+  "final_below_truth": true
+ },
+ {
+  "half": "nov18_B",
+  "start": 0.27056028034623486,
+  "final": 0.20319831523928036,
+  "truth": 0.26759591562424584,
+  "final_below_truth": true
+ }
+]

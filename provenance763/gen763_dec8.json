@@ -1,0 +1,47 @@
+{
+ "dive": "dec8",
+ "start": 0.04,
+ "bearing": -2.0,
+ "strengths": [
+  0.17746133045644696,
+  0.11738042709945479,
+  0.034400888506649886,
+  0.2839726511065277
+ ],
+ "strength_key": "730 ident|dec8|mirror|all",
+ "frames": 656,
+ "noise_share": 1.0,
+ "noise_share_raw": 1.0,
+ "noise_qualifying": 30218887,
+ "parity": {
+  "cube": {
+   "regen": 27911,
+   "saved743": 27911,
+   "bitwise_equal": true
+  },
+  "empty": {
+   "regen": 10227,
+   "saved743": 10227,
+   "bitwise_equal": true
+  }
+ },
+ "synth": {
+  "A": {
+   "frames": 37,
+   "file": "outputs/synth/dec8_A.npz",
+   "sha256": "4970fd2c721b83c5dd6108f35a00723bccda7db6c86f3bedd386905b63877b29",
+   "cube_energy_frac": 0.029634060338139534,
+   "raw_max": 59.213191986083984
+  },
+  "B": {
+   "frames": 46,
+   "file": "outputs/synth/dec8_B.npz",
+   "sha256": "cedab4977190e4807cf6e2f270e9bceabb88fdd138f7168dd2ed4535b1ffa164",
+   "cube_energy_frac": 0.02497113309800625,
+   "raw_max": 65.52828979492188
+  }
+ },
+ "render_s": 2.2061119079589844,
+ "wall_s": 2.786747694015503,
+ "vram_gb": 0.807531008
+}

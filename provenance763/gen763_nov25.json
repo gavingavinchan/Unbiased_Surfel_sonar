@@ -1,0 +1,57 @@
+{
+ "dive": "nov25",
+ "start": 0.0488,
+ "bearing": -1.8,
+ "strengths": [
+  0.16213734757059153,
+  0.08797181545954338,
+  0.03216531665029603,
+  0.3353418905873604
+ ],
+ "strength_key": "730 ident|nov25|mirror|all",
+ "frames": 2371,
+ "noise_share": 1.0,
+ "noise_share_raw": 1.0,
+ "noise_qualifying": 106455807,
+ "parity": {
+  "cube": {
+   "regen": 78812,
+   "saved743": 78812,
+   "bitwise_equal": false,
+   "per_half_regen": {
+    "A": 43492,
+    "B": 35320
+   },
+   "per_half_saved": {
+    "A": 43492,
+    "B": 35320
+   },
+   "max_abs_diff": 0.0028228759765625,
+   "rows_differing": 2
+  },
+  "empty": {
+   "regen": 33001,
+   "saved743": 33001,
+   "bitwise_equal": true
+  }
+ },
+ "synth": {
+  "A": {
+   "frames": 145,
+   "file": "outputs/synth/nov25_A.npz",
+   "sha256": "0ac5996cd4c513383db8c79f1070a1b0932a05613ec4ac0f6c8b03606594b573",
+   "cube_energy_frac": 0.030159704387187958,
+   "raw_max": 66.45848846435547
+  },
+  "B": {
+   "frames": 152,
+   "file": "outputs/synth/nov25_B.npz",
+   "sha256": "f4ec3850e06eb8a0697f023b6ac9240943ddc810443bd23937c97b87f31db656",
+   "cube_energy_frac": 0.029596980661153793,
+   "raw_max": 73.71627044677734
+  }
+ },
+ "render_s": 8.022636890411377,
+ "wall_s": 9.830867052078247,
+ "vram_gb": 0.807531008
+}
