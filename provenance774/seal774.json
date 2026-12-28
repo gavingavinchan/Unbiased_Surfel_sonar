@@ -1,0 +1,138 @@
+{
+ "brief": "774",
+ "written_before_any_gpu_work": true,
+ "inputs": {
+  "seal772_sha256": "0eab9d922c282dbb060a833bb02e196fd571e1462cc43e716c32cd2e6bcbfa5c",
+  "fit772_sha256": "db3f4db00a13cbd17b1d5aa04edb3b1474e6b4833884e669ead904b5ed6b8fdc",
+  "forecast772_sha256": "4b5190198f03eafc5e198feb99ea9eeb6dfddbee90a774579abeb01d9a48d745",
+  "fork_base": "c8fef501066d005673de6691926de85aaf4282cc",
+  "fork_branch": "exp/774-nov25-free-surfel-pairs",
+  "coef_files": {
+   "A_k2": "d89fd89af7e453f1e1dbab95c49a1cec77608b1c35001ec67973ee35998207b9",
+   "A_k4": "f7050e3e28bd84abfa3665ada6924a22e8a9080370b3d1140b6b7ac1f66c52e7",
+   "A_k8": "5a7136505fd134350367669ae0c26417bfe88c9b4bdf8a7c75a984465b82a8ad",
+   "B_k2": "292fabfe00bccb908289779697f0cf6c8a8964bd52c43d953a9e05a8b2975dbf",
+   "B_k4": "249c7d870ada3ce82a2971a7b6f172d574b957dd41734539c64f728f4c9a5ce0",
+   "B_k8": "c283ad1d8023f26f7c5989f606703f177130aa893baab7a598be6163302c55b3"
+  }
+ },
+ "stride_rule": "smallest k in {2,4,8} passing 772 270-s gate AND slower half median arm >= 1 full strided pass (772 forecast arms)",
+ "stride_table": {
+  "2": {
+   "gate_total_s": 220.37503887200728,
+   "gate_passes": true,
+   "median_arm_passes": {
+    "A": 0.06228373702422145,
+    "B": 0.19736842105263158
+   },
+   "slower_half": "A",
+   "slower_median_completes_one_pass": false,
+   "eligible": false
+  },
+  "4": {
+   "gate_total_s": 113.67858583119232,
+   "gate_passes": true,
+   "median_arm_passes": {
+    "A": 0.3875432525951557,
+    "B": 0.6578947368421053
+   },
+   "slower_half": "A",
+   "slower_median_completes_one_pass": false,
+   "eligible": false
+  },
+  "8": {
+   "gate_total_s": 60.56304246967193,
+   "gate_passes": true,
+   "median_arm_passes": {
+    "A": 1.0482758620689656,
+    "B": 1.5789473684210527
+   },
+   "slower_half": "A",
+   "slower_median_completes_one_pass": true,
+   "eligible": true
+  }
+ },
+ "k": 8,
+ "N_k": {
+  "A": 145,
+  "B": 152
+ },
+ "P_final_s": {
+  "A": 54.126856540679,
+  "B": 38.39552000176627
+ },
+ "frame_mean_s_772": 0.37328431352908753,
+ "arm": {
+  "budget_s": 300.0,
+  "reserve_s": 30.0,
+  "U_worst_s": 6.43117312900722,
+  "S_worst_s": 0.005012799985706806,
+  "seed": 0,
+  "order": [
+   "A_TRUE",
+   "A_NOMOTION",
+   "B_TRUE",
+   "B_NOMOTION"
+  ],
+  "start": "765 start_{h}.npz geometry + 772 pass772_{h}_coef_k{k}.npz amplitudes and energy (no new start profile)",
+  "train_set": "strided TRAIN positions range(0,N_half,k) (update772 convention); N_half = strided count",
+  "continue_rule": "next update only if active + U_worst + S_worst + P_final + reserve <= 300",
+  "refit_rule": "S1: amplitudes refitted (full strided NNLS profile) when a complete strided pass finishes; if after that refit no further update fits, that refit is the final profile; otherwise final profile at the end",
+  "label_rule": "complete-pass arm if updates*4 >= N_k else sub-epoch development attempt",
+  "checkpoint": "atomic after every update (core771 Trainer.save), lost interval since last checkpoint charged 30 s"
+ },
+ "forecast": {
+  "cap_gpu_s": 2300.001588,
+  "line85_gpu_s": 1955.0013498,
+  "start_profiles": 0.0,
+  "arms": "4*300",
+  "heldout": "3 maps (start,TRUE,NOMOTION) x sum_h ceil(N_full_h/every) x 772 frame_mean_s at k",
+  "check_term": "step3 actual GPU-s (ledger wall, all step-3 processes) + 4 maps x 125 renders x step-3 per-frame max excluding each process first frame",
+  "startup": "772 startup_s once per forecast GPU process",
+  "processes": {
+   "arms": 4,
+   "heldout_per_ladder": "ceil((heldout)/480)",
+   "final_checks": 1
+  },
+  "ladder": {
+   "a": 1,
+   "b": 2,
+   "c": 4,
+   "d": 8
+  },
+  "ladder_rule": "first of a-d whose total fits 85% of cap, else NO-GO",
+  "startup_s": 1.597205868978051
+ },
+ "check_adapter": {
+  "frames": "eval771.check_frames(): v1 42 ids x arms nominal (RangeMax 3.0) and x1.072 (3.216, the frozen scorer own arm, never a fit) + corrected41 41 ids nominal = 125 renders per map",
+  "poses": "poses_shared (world-from-sonar FLU, shared cube frame), no Nov25 bearing (-1.8 deg is Nov25-specific), range origin 0, span RangeMax, pixel centre .5",
+  "prediction": "blur3(a_n*narrow + a_f*faint + sum_k a_k*point_k) with TRAIN-frozen k-specific amplitudes; Nov25 range-spline background EXCLUDED (dive nuisance); no Dec8 refit",
+  "points": "8x8 quadrature of ACTIVE map (eval771.quadrature(subset(g,mask)))",
+  "scorer": "eval771.fixed_checks -> bin/real_check.sh unchanged; corrected41 via eval771.corrected41",
+  "note": "these start-row scores cannot influence k or the ladder (k sealed here; ladder uses only timings)"
+ },
+ "heldout": {
+  "metric": "cut = 1 - sum((Y-F)^2)/sum(Y^2), opposite half, frozen coefficients, every-th frame of full opposite half per ladder",
+  "resamples": 4000,
+  "block_s": 5.0,
+  "seed": 758,
+  "rows": [
+   "TRUE-NOMOTION",
+   "TRUE-start",
+   "NOMOTION-start"
+  ]
+ },
+ "success": {
+  "development": ">=3 strict pipes BOTH halves, no starting strict pipe lost, strict gain over unmasked converted start AND identical-mask profiled start, held-out cut TRUE>NOMOTION both directions"
+ },
+ "env_invariants": {
+  "SONAR_VISIBILITY_DIAGNOSTICS": "off",
+  "deterministic_algorithms": true,
+  "window": "SONAR_ELEVATION_APERTURE_UP_DEG=-25.5,10.5"
+ },
+ "disclosed": {
+  "range_start_m": 0.0488,
+  "bearing_deg": -1.8,
+  "x1072": "frozen v1 scorer range arm only"
+ }
+}

@@ -1,0 +1,20 @@
+"""774 held-out: frozen-coefficient prediction of HALF frames (every EVERY-th of the full half) for several maps (fitted on the other half).
+Usage: predict774.py HALF EVERY OUTTAG MAP1.npz [MAP2.npz ...] -> outputs/heldout/pred_<maplabel>_on_<HALF>.npz"""
+import sys, json, time
+from pathlib import Path
+E = Path(__file__).resolve().parents[1]; half, every, otag = sys.argv[1], int(sys.argv[2]), sys.argv[3]; maps = sys.argv[4:]; sys.argv = [sys.argv[0], 'none']
+exec(open(E / 'scripts/run772.py').read().split("mode = sys.argv[1]")[0])
+H = K.Half(CFG, half); fr = list(range(0, H.N, every)); (E / 'outputs/heldout').mkdir(exist_ok=True)
+Y = {}; rep = {}; ft = []
+for mp in maps:
+    g = dict(np.load(mp)); M = K.Map(g); M.coef = torch.tensor(g['coef'], dtype=torch.float64, device='cuda'); H.K = len(g['points'])
+    sse = []; yy = []
+    for j in fr:
+        guard(); torch.cuda.synchronize(); t = time.monotonic()
+        if j not in Y: Y[j] = H.target(j)
+        f = M.predict(H, H.camera(j)); y = Y[j]
+        sse.append(float((y - f).square().sum())); yy.append(float(y.square().sum())); torch.cuda.synchronize(); ft.append(time.monotonic() - t)
+    sse = np.array(sse); yy = np.array(yy); lab = Path(mp).stem
+    np.savez(E / f'outputs/heldout/pred_{lab}_on_{half}.npz', frames=np.array(fr), ts=H.g['timestamps_ms'][fr], sse=sse, yy=yy)
+    rep[lab] = dict(frames=len(fr), cut=1 - sse.sum() / yy.sum()); log(json.dumps({lab: rep[lab]}))
+dump(E / f'outputs/heldout/predict774_{otag}.json', dict(half=half, every=every, maps=rep, frame_mean_s=float(np.mean(ft)), frame_max_s=max(ft), process_s=time.monotonic() - T0, peak_vram=torch.cuda.max_memory_allocated(), denied=DENIED))
