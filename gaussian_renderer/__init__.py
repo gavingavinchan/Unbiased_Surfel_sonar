@@ -1536,6 +1536,24 @@ def render_sonar(
         if scale_factor is not None:
             physical_scale = physical_scale * scale_factor.scale
         intensity = sonar_area_received_power(physical_scale, dot_val, range_vals, opacity)
+    if hasattr(pc, "move2_line_weights"):
+        # Transported 678/730 line measure: no radius term on physical skin.
+        # The native footprint and native depth-layer visibility stay unchanged.
+        if use_range_attenuation:
+            raise ValueError("Move2 requires use_range_attenuation=False")
+        from .ray_depth_layers import quaternion_tangents
+        longitudinal, _ = quaternion_tangents(rotations)
+        longitudinal = longitudinal.to(means3D.dtype)
+        si = torch.sum(-dir_to_sonar * longitudinal, dim=-1).clamp(-1, 1)
+        incidence = torch.rad2deg(torch.asin(si))
+        cosine = torch.sqrt((1 - si.square()).clamp_min(0))
+        angular = torch.rad2deg(pc.move2_line_weights / dist_to_sonar.squeeze(-1)) * cosine
+        beam = torch.exp(-0.5 * ((torch.rad2deg(-elevation) + 7.5) / 9).square())
+        channel = getattr(pc, "move2_channel", "narrow")
+        if channel not in {"narrow", "faint"}:
+            raise ValueError("unknown Move2 channel")
+        lobe = torch.exp(-0.5 * (incidence / 3).square()) if channel == "narrow" else torch.ones_like(si)
+        intensity = opacity * angular * lobe * beam
     if runtime_contract["intensity_gain"] != 1.0:
         # SONAR_INTENSITY_GAIN (274): one declared global gain on the event value (never on occlusion alpha).
         intensity = intensity * float(runtime_contract["intensity_gain"])
