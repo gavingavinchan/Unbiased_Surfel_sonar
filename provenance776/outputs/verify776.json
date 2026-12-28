@@ -1,0 +1,64 @@
+{
+ "readout": {
+  "nov25_A": {
+   "strict": 12,
+   "published30": 12,
+   "ok": true
+  },
+  "nov25_B": {
+   "strict": 12,
+   "published30": 12,
+   "ok": true
+  },
+  "dec8_A": {
+   "strict": 12,
+   "published30": 12,
+   "ok": true
+  },
+  "dec8_B": {
+   "strict": 12,
+   "published30": 12,
+   "ok": true
+  },
+  "nov18_A": {
+   "strict": 12,
+   "published30": 12,
+   "ok": true
+  },
+  "nov18_B": {
+   "strict": 12,
+   "published30": 12,
+   "ok": true
+  }
+ },
+ "sha256": {
+  "experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/outputs/diag/truth_nov25_A.npz": "243ab18e943b21a074ad5cba734dce9b568bc7fd1b85fc062740a251d3cefb8b",
+  "experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/outputs/diag/truth_nov25_B.npz": "27dd6b8dd6008294ecc3bafc4540ac8e5bdc939f0bd69888daa317c26dbb59c1",
+  "experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/outputs/diag/truth_dec8_A.npz": "383836ac1cc6fd1079944864c5dd4d03ba011c765838d556a583fcfca3cc7eb1",
+  "experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/outputs/diag/truth_dec8_B.npz": "d2887c89d9e929e6b7a4e2a3a55400d3fb54cccccae22456cfd4b852aa80c36d",
+  "experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/outputs/diag/truth_nov18_A.npz": "a04a93aeedc66d5eb52f0eb2844cb40f3ee563eda6bbad19761c0c1498483e91",
+  "experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/outputs/diag/truth_nov18_B.npz": "5b56244e76995feb48a94b0f2d5bd25b2b9cbc798a2208cbe0609d9a4867bb31",
+  "experiments/774-nov25-free-surfel-pairs-after-recosting-772s-forecast/configs/fit772.json": "db3f4db00a13cbd17b1d5aa04edb3b1474e6b4833884e669ead904b5ed6b8fdc",
+  "experiments/759-real-dec8-unchanged-free-surfel-fit/configs/fit759.json": "5b7250f45cd4755086942f97d06235d8bb643739c0ee0cf3cf118e527a011e33",
+  "experiments/760-real-nov18-unchanged-free-surfel-fit/configs/fit760.json": "ef70688aeeac60b9dd16597b679d154c3ba1d951a434952811dd2113ce5b4c31",
+  "experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/configs/fit763_nov25.json": "a75c29d694058a8863eaadfdb10fd01175a915a86de702de92ad8593bca9d9d2",
+  "experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/configs/fit763_dec8.json": "bf9a435d7c266988890045ccc7ab4558ff9d99839d43841373a14c217b4ae441",
+  "experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/configs/fit763_nov18.json": "c2795281cfedda792394b67dfc94e4fd783618d0d36e841c407b72b27aced50f",
+  "data/cube_attachments_sim_v1/geometry.json": "c8da53918e4b1688f74cdc72d901882c76cbdcfb70af2483c807c4359cbc475f",
+  "data/cube_frame_three_dives_v1/frame.json": "ab9515f945816fbcb771de3c660fe5729472a40126a51958124dc089ef7a6aeb",
+  "data/real_pipe_table_v1/pipe_table.py": "b1e1fe716ceff971d22c6792b316686d9e9a440ca829e2a784759455332e693b",
+  "experiments/774-nov25-free-surfel-pairs-after-recosting-772s-forecast/outputs/start774_A.npz": "e67d1f90b24420f09d521c50031bd5548ed27da0e70e35002c4a92f00def7a5b",
+  "experiments/774-nov25-free-surfel-pairs-after-recosting-772s-forecast/outputs/start774_B.npz": "8f39ccc6f9a089b977cfe6704b87be6e8e8cde96680e62b16f2ab5f4df6b11bc",
+  "experiments/759-real-dec8-unchanged-free-surfel-fit/outputs/start759_A.npz": "a3e6a1a2ae243d4290e96db660b926060c2ce93bccb9012a6ce037cd0314369a",
+  "experiments/759-real-dec8-unchanged-free-surfel-fit/outputs/start759_B.npz": "5e01efb861adba1f434211a6623be181babfce5dd86424be7f07d7cac9d71774",
+  "experiments/760-real-nov18-unchanged-free-surfel-fit/outputs/start760_A.npz": "dda32d8ca306fd9daee94992d62adabfc3d41e3f75d7aba82de99fd1e5805aef",
+  "experiments/760-real-nov18-unchanged-free-surfel-fit/outputs/start760_B.npz": "18fc82a9757d2b21c33a9e9bb8e249c4a82f0a2407dcbf1bc3ede139dcd81900",
+  "experiments/774-nov25-free-surfel-pairs-after-recosting-772s-forecast/outputs/arms/final_A_s0_TRUE.npz": "9ed8386319457b5359aaaf29efbc43d826c42a34bde9e1864bf3301d687690a4",
+  "experiments/774-nov25-free-surfel-pairs-after-recosting-772s-forecast/outputs/arms/final_B_s0_TRUE.npz": "aca2fe70dc5ae51f77ec75d1ee5afb433de05afd43e493553f3c45709f235221",
+  "experiments/759-real-dec8-unchanged-free-surfel-fit/outputs/arms/final_A_s0_TRUE.npz": "f06592224f2efb33813cd53d64a8e65aeb04742d505ceb3556be8bac4f0099d7",
+  "experiments/759-real-dec8-unchanged-free-surfel-fit/outputs/arms/final_B_s0_TRUE.npz": "e636e9ff1d78cb73153fdde9a9b12b5ba868d8e5e357241d09ef333aa20d177c",
+  "experiments/760-real-nov18-unchanged-free-surfel-fit/outputs/arms/final_A_s0_TRUE.npz": "cba35d9669319b6b25feea79388070a0f946f5ede1442cd9fb6f9ddcb4fdd5d1",
+  "experiments/760-real-nov18-unchanged-free-surfel-fit/outputs/arms/final_B_s0_TRUE.npz": "efda28ed5001820e8d01ffb62685376793be27f5ba5160c50e9a6d813769e3c7"
+ },
+ "all_12_of_12": true
+}

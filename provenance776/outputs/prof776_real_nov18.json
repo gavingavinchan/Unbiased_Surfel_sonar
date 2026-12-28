@@ -1,0 +1,56 @@
+{
+ "results": {
+  "A": {
+   "loss_truth": 0.338830500916459,
+   "loss_recomputed_from_saved_channels": 0.3388305009164573,
+   "frames": 63,
+   "pass_s": 14.71600439795293,
+   "rank": 22,
+   "kkt": 2.305569068994373e-10,
+   "coef_finite": true,
+   "obj_energy": 232.04828588378297,
+   "coef_obj": [
+    0.0,
+    2.0851926479406964
+   ],
+   "coef_points": [
+    0.0,
+    0.0,
+    0.24186402337394503,
+    0.017832583518559292,
+    0.0,
+    0.0,
+    0.06862353224437423,
+    0.0
+   ]
+  },
+  "B": {
+   "loss_truth": 0.33427886112275657,
+   "loss_recomputed_from_saved_channels": 0.3342788611227548,
+   "frames": 61,
+   "pass_s": 13.284345404943451,
+   "rank": 22,
+   "kkt": 1.5188561519607902e-10,
+   "coef_finite": true,
+   "obj_energy": 243.5627808659571,
+   "coef_obj": [
+    0.4924913770001586,
+    1.996810228099338
+   ],
+   "coef_points": [
+    0.0,
+    0.0,
+    0.1571447338640167,
+    0.01870294609800612,
+    0.0,
+    0.08441605717823744,
+    0.0,
+    0.036363084515679406
+   ]
+  }
+ },
+ "cfg": "/home/gavin/sonar-recon/experiments/760-real-nov18-unchanged-free-surfel-fit/configs/fit760.json",
+ "peak_vram": 1260299264,
+ "process_s": 28.694860432995483,
+ "denied": []
+}
