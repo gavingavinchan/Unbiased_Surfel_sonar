@@ -1,3 +1,4 @@
+import os
 #
 # Sonar utilities for 2D Gaussian Splatting
 # Implements sonar-specific projection and scale factor learning
@@ -310,12 +311,53 @@ class SonarScaleFactor(nn.Module):
 APERTURE_QUANTUM_RAD = 2.0 ** -19
 
 
-def sonar_aperture_masks(azimuth, elevation, half_azimuth, half_elevation):
-    """Closed angular boundary on a fixed signed-clearance lattice (radians)."""
+ELEVATION_APERTURE_ENV = "SONAR_ELEVATION_APERTURE_UP_DEG"
+
+
+def declared_elevation_interval(sonar_config=None):
+    """772 declared vertical admission, as a closed interval in RENDERER elevation (radians, +down).
+
+    Source of truth: ``sonar_config.elevation_interval_rad`` if present, else the environment variable
+    SONAR_ELEVATION_APERTURE_UP_DEG="lo,hi" in the 730 beam's elevation-UP convention (el_up = -elevation),
+    e.g. "-25.5,10.5" (the frozen 730 beam's e^-2 band, 742's mapping band). Returns None when unset:
+    every caller then keeps the historical symmetric +-half_elevation_rad law bit for bit.
+    """
+    iv = getattr(sonar_config, "elevation_interval_rad", None) if sonar_config is not None else None
+    if iv is not None:
+        return (float(iv[0]), float(iv[1]))
+    spec = os.environ.get(ELEVATION_APERTURE_ENV, "").strip()
+    if not spec:
+        return None
+    lo_up, hi_up = (float(x) for x in spec.split(","))
+    if not lo_up < hi_up:
+        raise ValueError(f"{ELEVATION_APERTURE_ENV}={spec!r}: need lo < hi")
+    return (-math.radians(hi_up), -math.radians(lo_up))
+
+
+def elevation_bounds(sonar_config, half_elevation=None):
+    """(lo, hi) renderer-elevation bounds in radians: declared interval or historical symmetric half-angle."""
+    iv = declared_elevation_interval(sonar_config)
+    if iv is not None:
+        return iv
+    h = float(getattr(sonar_config, "half_elevation_rad") if half_elevation is None else half_elevation)
+    return (-h, h)
+
+
+def sonar_aperture_masks(azimuth, elevation, half_azimuth, half_elevation, elevation_interval=None):
+    """Closed angular boundary on a fixed signed-clearance lattice (radians).
+
+    elevation_interval=(lo, hi) (renderer elevation, radians) replaces the symmetric elevation half-angle
+    with an explicit closed interval on the same quantized lattice (772). None = historical law.
+    """
     def closed_boundary(angle, half):
         clearance = float(half) - torch.abs(angle).to(torch.float64)
         return torch.round(clearance / APERTURE_QUANTUM_RAD) >= 0
-    return closed_boundary(azimuth, half_azimuth), closed_boundary(elevation, half_elevation)
+    if elevation_interval is None:
+        return closed_boundary(azimuth, half_azimuth), closed_boundary(elevation, half_elevation)
+    lo, hi = float(elevation_interval[0]), float(elevation_interval[1])
+    e = elevation.to(torch.float64)
+    clearance = torch.minimum(e - lo, hi - e)
+    return closed_boundary(azimuth, half_azimuth), torch.round(clearance / APERTURE_QUANTUM_RAD) >= 0
 
 
 class SonarConfig:
@@ -440,7 +482,8 @@ class SonarConfig:
     aperture_quantum_rad = APERTURE_QUANTUM_RAD
 
     def aperture_masks(self, azimuth, elevation):
-        return sonar_aperture_masks(azimuth, elevation, self.half_azimuth_rad, self.half_elevation_rad)
+        return sonar_aperture_masks(azimuth, elevation, self.half_azimuth_rad, self.half_elevation_rad,
+                                    declared_elevation_interval(self))
 
     def is_in_fov(self, azimuth, elevation, range_val):
         """Closed quantized angular aperture, closed metric range interval."""

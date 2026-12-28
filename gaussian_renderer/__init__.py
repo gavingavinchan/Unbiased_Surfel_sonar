@@ -18,7 +18,7 @@ from diff_surfel_rasterization import GaussianRasterizationSettings, GaussianRas
 from scene.gaussian_model import GaussianModel
 from utils.sh_utils import eval_sh
 from utils.point_utils import depth_to_normal, sonar_ranges_to_points, sonar_points_to_normals
-from utils.sonar_utils import get_scaled_world_to_view_transform
+from utils.sonar_utils import get_scaled_world_to_view_transform, declared_elevation_interval
 
 def render(viewpoint_camera, pc : GaussianModel, pipe, bg_color : torch.Tensor, scaling_modifier = 1.0, override_color = None):
     """
@@ -225,7 +225,8 @@ def sonar_project_points(points_world, viewpoint_camera, sonar_config, scale_fac
     elevation = torch.atan2(down, horiz_dist.clamp_min(1e-8))
 
     in_azimuth, in_elevation = sonar_aperture_masks(
-        azimuth, elevation, sonar_config.half_azimuth_rad, sonar_config.half_elevation_rad)
+        azimuth, elevation, sonar_config.half_azimuth_rad, sonar_config.half_elevation_rad,
+        declared_elevation_interval(sonar_config))
     in_fov = in_azimuth & in_elevation & (range_vals >= sonar_config.range_min) & (range_vals <= sonar_config.range_max)
     in_front = forward > 0
 
@@ -398,6 +399,7 @@ def _sonar_config_values(sonar_config):
         "image_height": image_height,
         "half_azimuth_rad": float(half_azimuth_rad),
         "half_elevation_rad": float(half_elevation_rad),
+        "elevation_interval_rad": declared_elevation_interval(sonar_config),
         "range_min": range_min,
         "range_max": range_max,
         "pixel_center_offset": float(getattr(sonar_config, "pixel_center_offset", 0.5)),
@@ -559,7 +561,7 @@ def _project_points_to_sonar_batch(points_3d, sonar_config):
     in_range = (range_vals >= range_min) & (range_vals <= range_max)
     from utils.sonar_utils import sonar_aperture_masks
     in_azimuth, in_elevation = sonar_aperture_masks(
-        azimuth, elevation, cfg["half_azimuth_rad"], cfg["half_elevation_rad"])
+        azimuth, elevation, cfg["half_azimuth_rad"], cfg["half_elevation_rad"], cfg["elevation_interval_rad"])
     in_bounds = in_range & in_azimuth
     valid = in_front & in_range & in_azimuth & in_elevation & in_bounds
 
@@ -649,8 +651,11 @@ def _elevation_sigma_batch(mean_3d, scale_xy, quat_wxyz, world_to_view_rotation=
 
 
 def _elevation_overlap_weights(center_elev, elev_sigma, half_el, elev_bins):
-    """Gaussian elevation mass of each surfel inside each of `elev_bins` equal bins partitioning [-half_el, half_el]."""
-    edges = torch.linspace(-float(half_el), float(half_el), steps=int(elev_bins) + 1,
+    """Gaussian elevation mass of each surfel inside each of `elev_bins` equal bins partitioning [-half_el, half_el].
+
+    772: half_el may be an explicit (lo, hi) interval; the bins then partition [lo, hi]."""
+    lo, hi = (float(half_el[0]), float(half_el[1])) if isinstance(half_el, (tuple, list)) else (-float(half_el), float(half_el))
+    edges = torch.linspace(lo, hi, steps=int(elev_bins) + 1,
                            device=center_elev.device, dtype=center_elev.dtype).unsqueeze(0)
     z = (edges - center_elev.unsqueeze(1)) / elev_sigma.unsqueeze(1).clamp_min(1e-8)
     cdf = 0.5 * (1.0 + torch.erf(z * (1.0 / math.sqrt(2.0))))
@@ -732,7 +737,9 @@ def _build_multibin_support_weights_batch(
     if elev_model == "overlap_sum":
         if elev_sigma is None:
             raise ValueError("SONAR_ELEV_MODEL=overlap_sum needs per-surfel elev_sigma")
-        overlap = _elevation_overlap_weights(center_elev, elev_sigma, cfg["half_elevation_rad"], elev_bins)
+        overlap = _elevation_overlap_weights(
+            center_elev, elev_sigma,
+            cfg["half_elevation_rad"] if cfg["elevation_interval_rad"] is None else cfg["elevation_interval_rad"], elev_bins)
         coverage = overlap.sum(dim=1)
         elev_shape = overlap / coverage.unsqueeze(1).clamp_min(1e-12)
         flat_weights = (col_weights.unsqueeze(-1) * elev_shape.unsqueeze(1)).reshape(center_col.shape[0], width * elev_bins)
@@ -742,9 +749,14 @@ def _build_multibin_support_weights_batch(
     if elev_bins <= 1:
         elev_weights = center_col.new_ones((center_col.shape[0], 1))
     else:
-        half_el = center_col.new_tensor(cfg["half_elevation_rad"])
-        elev_sigma = center_col.new_full((center_col.shape[0], 1), max(float(cfg["half_elevation_rad"]) / max(elev_bins, 1), 1e-3))
-        elev_coords = torch.linspace(-float(half_el.item()), float(half_el.item()), steps=elev_bins, device=center_col.device, dtype=center_col.dtype).unsqueeze(0)
+        if cfg["elevation_interval_rad"] is None:
+            half_el = center_col.new_tensor(cfg["half_elevation_rad"])
+            elev_sigma = center_col.new_full((center_col.shape[0], 1), max(float(cfg["half_elevation_rad"]) / max(elev_bins, 1), 1e-3))
+            elev_coords = torch.linspace(-float(half_el.item()), float(half_el.item()), steps=elev_bins, device=center_col.device, dtype=center_col.dtype).unsqueeze(0)
+        else:
+            lo, hi = cfg["elevation_interval_rad"]
+            elev_sigma = center_col.new_full((center_col.shape[0], 1), max(0.5 * (hi - lo) / max(elev_bins, 1), 1e-3))
+            elev_coords = torch.linspace(lo, hi, steps=elev_bins, device=center_col.device, dtype=center_col.dtype).unsqueeze(0)
         elev_dist = elev_coords - center_elev.unsqueeze(1)
         elev_weights = torch.exp(-0.5 * (elev_dist / elev_sigma) ** 2)
         elev_weights = elev_weights * (elev_dist.abs() <= (float(k_sigma) * elev_sigma)).to(center_col.dtype)
@@ -1378,7 +1390,11 @@ def compute_fov_margin(range_vals, azimuth, elevation, sonar_config):
     # Angular margins (convert to linear distance at current range)
     # This approximation is accurate for small angles
     az_margin = (sonar_config.half_azimuth_rad - torch.abs(azimuth)) * range_vals
-    el_margin = (sonar_config.half_elevation_rad - torch.abs(elevation)) * range_vals
+    iv = declared_elevation_interval(sonar_config)
+    if iv is None:
+        el_margin = (sonar_config.half_elevation_rad - torch.abs(elevation)) * range_vals
+    else:
+        el_margin = torch.minimum(elevation - iv[0], iv[1] - elevation) * range_vals
 
     # Range margins
     range_margin_near = range_vals - sonar_config.range_min
@@ -1512,6 +1528,7 @@ def render_sonar(
             "image_height": H,
             "half_azimuth_rad": getattr(sonar_config, "half_azimuth_rad"),
             "half_elevation_rad": getattr(sonar_config, "half_elevation_rad"),
+            "elevation_interval_rad": declared_elevation_interval(sonar_config),
             "range_min": getattr(sonar_config, "range_min"),
             "range_max": getattr(sonar_config, "range_max"),
             "pixel_center_offset": getattr(sonar_config, "pixel_center_offset", 0.5),
