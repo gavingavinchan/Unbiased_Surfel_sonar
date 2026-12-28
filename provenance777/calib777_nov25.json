@@ -1,0 +1,283 @@
+{
+ "dive": "nov25",
+ "rule": "p90 |grad| per geometry group, first 4 seed-0 minibatches, mapper start, no step",
+ "values": {
+  "M_A": {
+   "xyz": 5.660173374053555e-05,
+   "rotation": 3.087436525675e-05,
+   "scaling": 4.7073523517051495e-17
+  },
+  "M_B": {
+   "xyz": 9.725856580189429e-05,
+   "rotation": 4.349264236225284e-05,
+   "scaling": 3.173918918485129e-14
+  },
+  "X_A": {
+   "xyz": 0.00010791343738674185,
+   "rotation": 3.7534423245233474e-05,
+   "scaling": 1.1134060156222606e-16
+  },
+  "X_B": {
+   "xyz": 0.0001739913714118302,
+   "rotation": 4.397872544359421e-05,
+   "scaling": 8.683430358221999e-14
+  }
+ },
+ "detail": {
+  "M_A": {
+   "config": "/home/gavin/sonar-recon/experiments/775-matched-law-twin-does-the-free-surfel-fit-hold-its-own-cube/configs/fit775_nov25_M_map.json",
+   "start": "/home/gavin/sonar-recon/experiments/775-matched-law-twin-does-the-free-surfel-fit-hold-its-own-cube/outputs/nov25/ms_start_A.npz",
+   "N_k": 145,
+   "surfels": 10312,
+   "batches": [
+    [
+     90,
+     52,
+     105,
+     16
+    ],
+    [
+     53,
+     102,
+     42,
+     110
+    ],
+    [
+     48,
+     39,
+     107,
+     5
+    ],
+    [
+     103,
+     143,
+     135,
+     92
+    ]
+   ],
+   "coords": {
+    "xyz": 123744,
+    "rotation": 164992,
+    "scaling": 82496
+   },
+   "zero_frac": {
+    "xyz": 0.25242435996896817,
+    "rotation": 0.25242435996896817,
+    "scaling": 0.560208979829325
+   },
+   "quantiles": {
+    "xyz": {
+     "0.5": 2.847918381121417e-06,
+     "0.75": 1.5359152712335344e-05,
+     "0.9": 5.660173374053555e-05,
+     "0.99": 0.0004274138505570561
+    },
+    "rotation": {
+     "0.5": 1.0874725830944953e-07,
+     "0.75": 1.6123052830607776e-06,
+     "0.9": 3.087436525675e-05,
+     "0.99": 0.0003339082942693492
+    },
+    "scaling": {
+     "0.5": 0.0,
+     "0.75": 1.7664495244958227e-23,
+     "0.9": 4.7073523517051495e-17,
+     "0.99": 1.7656528739085299e-09
+    }
+   },
+   "s": 24.753112987964414
+  },
+  "M_B": {
+   "config": "/home/gavin/sonar-recon/experiments/775-matched-law-twin-does-the-free-surfel-fit-hold-its-own-cube/configs/fit775_nov25_M_map.json",
+   "start": "/home/gavin/sonar-recon/experiments/775-matched-law-twin-does-the-free-surfel-fit-hold-its-own-cube/outputs/nov25/ms_start_B.npz",
+   "N_k": 152,
+   "surfels": 5608,
+   "batches": [
+    [
+     74,
+     42,
+     84,
+     90
+    ],
+    [
+     111,
+     107,
+     109,
+     94
+    ],
+    [
+     123,
+     132,
+     142,
+     75
+    ],
+    [
+     150,
+     68,
+     114,
+     136
+    ]
+   ],
+   "coords": {
+    "xyz": 67296,
+    "rotation": 89728,
+    "scaling": 44864
+   },
+   "zero_frac": {
+    "xyz": 0.27037268188302427,
+    "rotation": 0.27037268188302427,
+    "scaling": 0.5277505349500713
+   },
+   "quantiles": {
+    "xyz": {
+     "0.5": 4.221891913402942e-06,
+     "0.75": 2.2392200207832502e-05,
+     "0.9": 9.725856580189429e-05,
+     "0.99": 0.0009430610545678099
+    },
+    "rotation": {
+     "0.5": 1.7748131853068116e-07,
+     "0.75": 2.0476372810662724e-06,
+     "0.9": 4.349264236225284e-05,
+     "0.99": 0.0006198316870722915
+    },
+    "scaling": {
+     "0.5": 0.0,
+     "0.75": 1.64755553199279e-19,
+     "0.9": 3.173918918485129e-14,
+     "0.99": 3.1585435351644336e-08
+    }
+   },
+   "s": 12.726758671924472
+  },
+  "X_A": {
+   "config": "/home/gavin/sonar-recon/experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/configs/fit763_nov25.json",
+   "start": "/home/gavin/sonar-recon/experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/outputs/nov25/start763_A.npz",
+   "N_k": 145,
+   "surfels": 10312,
+   "batches": [
+    [
+     90,
+     52,
+     105,
+     16
+    ],
+    [
+     53,
+     102,
+     42,
+     110
+    ],
+    [
+     48,
+     39,
+     107,
+     5
+    ],
+    [
+     103,
+     143,
+     135,
+     92
+    ]
+   ],
+   "coords": {
+    "xyz": 123744,
+    "rotation": 164992,
+    "scaling": 82496
+   },
+   "zero_frac": {
+    "xyz": 0.25242435996896817,
+    "rotation": 0.25242435996896817,
+    "scaling": 0.5576512800620637
+   },
+   "quantiles": {
+    "xyz": {
+     "0.5": 7.871943580539664e-06,
+     "0.75": 3.733606899913866e-05,
+     "0.9": 0.00010791343738674185,
+     "0.99": 0.0005425927421310901
+    },
+    "rotation": {
+     "0.5": 3.151436942516739e-07,
+     "0.75": 4.0172624267142965e-06,
+     "0.9": 3.7534423245233474e-05,
+     "0.99": 0.00038481074880110096
+    },
+    "scaling": {
+     "0.5": 0.0,
+     "0.75": 3.934768381052295e-23,
+     "0.9": 1.1134060156222606e-16,
+     "0.99": 4.650893448143742e-09
+    }
+   },
+   "s": 24.150165803031996
+  },
+  "X_B": {
+   "config": "/home/gavin/sonar-recon/experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/configs/fit763_nov25.json",
+   "start": "/home/gavin/sonar-recon/experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/outputs/nov25/start763_B.npz",
+   "N_k": 152,
+   "surfels": 5608,
+   "batches": [
+    [
+     74,
+     42,
+     84,
+     90
+    ],
+    [
+     111,
+     107,
+     109,
+     94
+    ],
+    [
+     123,
+     132,
+     142,
+     75
+    ],
+    [
+     150,
+     68,
+     114,
+     136
+    ]
+   ],
+   "coords": {
+    "xyz": 67296,
+    "rotation": 89728,
+    "scaling": 44864
+   },
+   "zero_frac": {
+    "xyz": 0.27037268188302427,
+    "rotation": 0.27037268188302427,
+    "scaling": 0.5249420470756063
+   },
+   "quantiles": {
+    "xyz": {
+     "0.5": 1.2530280400824267e-05,
+     "0.75": 5.937733567407122e-05,
+     "0.9": 0.0001739913714118302,
+     "0.99": 0.0010089659714140004
+    },
+    "rotation": {
+     "0.5": 5.623748222660652e-07,
+     "0.75": 4.856394070884562e-06,
+     "0.9": 4.397872544359421e-05,
+     "0.99": 0.0005796184582868575
+    },
+    "scaling": {
+     "0.5": 0.0,
+     "0.75": 4.2744803076687203e-19,
+     "0.9": 8.683430358221999e-14,
+     "0.99": 8.371316944533332e-08
+    }
+   },
+   "s": 12.683551821974106
+  }
+ },
+ "peak_vram": 1492363776,
+ "process_s": 74.31464391003828,
+ "denied": []
+}

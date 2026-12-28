@@ -1,0 +1,70 @@
+{
+ "starts": {
+  "A": "/home/gavin/sonar-recon/experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/outputs/start_dec8_A.npz",
+  "B": "/home/gavin/sonar-recon/experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/outputs/start_dec8_B.npz"
+ },
+ "poses_csv": "/home/gavin/sonar-recon/data/real_cube_dec8_ballpose_v1/poses_cube_axes.csv",
+ "frame_json": "/home/gavin/sonar-recon/data/cube_frame_three_dives_v1/frame.json",
+ "sonar_dir": "/home/gavin/ros2_ws/output/session_2025-12-08_16-35-13_frames/sonar",
+ "range_start_m": 0.04,
+ "bearing_deg": -2.0,
+ "env": {
+  "SONAR_VISIBILITY_KERNEL": "fused770",
+  "SONAR_VISIBILITY_DIAGNOSTICS": "off",
+  "SONAR_DEPOSITION_CHECKPOINT": "1",
+  "SONAR_RENDER_MODE": "2dgs",
+  "SONAR_RETURN_MODEL": "area_r4",
+  "SONAR_OCCLUSION_MODE": "ray_binned",
+  "SONAR_VISIBILITY_RULE": "ray_depth_layers",
+  "SONAR_VISIBILITY_PRECISION": "shared64_409",
+  "SONAR_ELEV_MODEL": "overlap_sum",
+  "SONAR_RASTER_FOOTPRINT_NORM": "mass",
+  "SONAR_DEPOSITION_CONTRACT": "intrinsic_screen_mass_c1_456_v1",
+  "SONAR_INTENSITY_GAIN": "1",
+  "SONAR_ELEV_BINS": "8",
+  "SONAR_USE_CUDA_RASTERIZER": "0",
+  "OMP_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "NUMEXPR_NUM_THREADS": "1",
+  "PYTHONDONTWRITEBYTECODE": "1",
+  "SONAR_ELEVATION_APERTURE_UP_DEG": "-25.5,10.5",
+  "CUBLAS_WORKSPACE_CONFIG": ":4096:8"
+ },
+ "ladder_step": null,
+ "label": "sub-epoch development attempt",
+ "aperture": {
+  "el_up_deg": [
+   -25.5,
+   10.5
+  ],
+  "renderer_elevation_rad": "[-radians(10.5), +radians(25.5)] (+down)",
+  "beam": "exp(-0.5((el_up+7.5)/9)^2), e^-2 band",
+  "lattice": "2^-19 rad signed clearance, closed"
+ },
+ "train_stride": 1,
+ "deterministic_algorithms": {
+  "enabled": true,
+  "repair": "772 mechanical repair: torch.use_deterministic_algorithms(True) so seed-0 updates are reproducible; without it GPU atomic accumulation jitters gradients by ~1e-10 and Adam(eps=1e-15) turns sign flips of near-zero scale gradients into full lr steps (restart diff 0.0455). Law, rates, eps and clamps unchanged."
+ },
+ "dive": "dec8",
+ "frame_key": "shared_from_dive",
+ "synthetic": {
+  "A": "/home/gavin/sonar-recon/experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/outputs/synth/dec8_A.npz",
+  "B": "/home/gavin/sonar-recon/experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/outputs/synth/dec8_B.npz"
+ },
+ "note763": "fit760.json env unchanged (= fit772/759/760); dive inputs as the real run of that dive (774/759/760: poses, frame, 742 start and bearing, which 743 also rendered at); targets = 763 synthetic raw frames (gen763.py), sonar_dir NOT read",
+ "geometry_eps": {
+  "A": {
+   "xyz": 0.00020929504244122655,
+   "rotation": 6.114078059908933e-05,
+   "scaling": 8.912782350264256e-14
+  },
+  "B": {
+   "xyz": 0.00016338290879502892,
+   "rotation": 3.619718263507831e-05,
+   "scaling": 9.684425502742568e-15
+  }
+ },
+ "note777": "777 XS: fit763_dec8.json unchanged + geometry_eps (X values, calib777 sealed rule)"
+}

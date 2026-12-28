@@ -1,0 +1,164 @@
+{
+ "brief": "777",
+ "written_before_any_arm": true,
+ "k": 8,
+ "seed": 0,
+ "arm": {
+  "budget_s": 300.0,
+  "reserve_s": 30.0,
+  "U_worst_s": 6.43117312900722,
+  "S_worst_s": 0.005012799985706806,
+  "continue_rule": "next update only if active + U_worst + S_worst + P_final + reserve <= 300",
+  "refit_rule": "S1: amplitudes refitted (full strided NNLS profile) when a complete strided pass finishes; if after that refit no further update fits, that refit is the final profile; otherwise final profile at the end",
+  "label_rule": "complete-pass arm if updates*4 >= N_k else sub-epoch development attempt",
+  "checkpoint": "atomic after every update (core771 Trainer.save), lost interval since last checkpoint charged 30 s",
+  "P_final_rule": "P_final = pass_s + nnls_s of the arm start profile (775 build775.json for MS/MT/XT; 763 go763.json P_final_s for XS)"
+ },
+ "eps_rule": "per half and frame set (M = 775 matched noisy frames + 775 MS mapper start; X = 763 743-law frames + 763 mapper start): gradients of the first four seed-0 minibatches (core771 Trainer.batch u=0..3, loss scaling N_half/4, no step), each minibatch separately; eps_g = numpy linear 90th percentile of |grad| over all coordinates of g pooled over the 4 minibatches, g in {xyz, rotation, scaling}; opacity/points keep 1e-15; MS/MT use M values, XS/XT use X values",
+ "eps": {
+  "nov18": {
+   "M_A": {
+    "xyz": 0.00036424791323952377,
+    "rotation": 1.8053326130029745e-05,
+    "scaling": 2.0333278788996224e-13
+   },
+   "M_B": {
+    "xyz": 0.00040574300801381473,
+    "rotation": 9.084694975172164e-05,
+    "scaling": 2.5781527086821202e-12
+   },
+   "X_A": {
+    "xyz": 0.000607026246143505,
+    "rotation": 1.2456453623599376e-05,
+    "scaling": 4.120377785710557e-13
+   },
+   "X_B": {
+    "xyz": 0.0005573946516960862,
+    "rotation": 9.672046435298396e-05,
+    "scaling": 4.1535032791612035e-12
+   }
+  },
+  "nov25": {
+   "M_A": {
+    "xyz": 5.660173374053555e-05,
+    "rotation": 3.087436525675e-05,
+    "scaling": 4.7073523517051495e-17
+   },
+   "M_B": {
+    "xyz": 9.725856580189429e-05,
+    "rotation": 4.349264236225284e-05,
+    "scaling": 3.173918918485129e-14
+   },
+   "X_A": {
+    "xyz": 0.00010791343738674185,
+    "rotation": 3.7534423245233474e-05,
+    "scaling": 1.1134060156222606e-16
+   },
+   "X_B": {
+    "xyz": 0.0001739913714118302,
+    "rotation": 4.397872544359421e-05,
+    "scaling": 8.683430358221999e-14
+   }
+  },
+  "dec8": {
+   "M_A": {
+    "xyz": 9.592903079465031e-05,
+    "rotation": 5.642313844873569e-05,
+    "scaling": 1.786578019856087e-14
+   },
+   "M_B": {
+    "xyz": 5.03037626913283e-05,
+    "rotation": 1.656418444326856e-05,
+    "scaling": 1.9939260398693445e-15
+   },
+   "X_A": {
+    "xyz": 0.00020929504244122655,
+    "rotation": 6.114078059908933e-05,
+    "scaling": 8.912782350264256e-14
+   },
+   "X_B": {
+    "xyz": 0.00016338290879502892,
+    "rotation": 3.619718263507831e-05,
+    "scaling": 9.684425502742568e-15
+   }
+  }
+ },
+ "eps_values_count": 36,
+ "arms": {
+  "MT": "M frames, truth start (775 mt_start)",
+  "XS": "X frames, mapper start (763 start763)",
+  "MS": "M frames, mapper start (775 ms_start)",
+  "XT": "X frames, truth start (775 xt_start)"
+ },
+ "order": [
+  "nov18_B_MT",
+  "nov25_B_MT",
+  "nov18_B_XS",
+  "nov25_B_XS",
+  "dec8_A_XS",
+  "dec8_B_XS",
+  "nov18_A_XS",
+  "nov25_A_XS",
+  "nov18_B_MS",
+  "nov25_B_MS",
+  "dec8_A_MS",
+  "dec8_B_MS",
+  "nov18_B_XT",
+  "nov25_B_XT"
+ ],
+ "pre_labelled_sub_epoch": [
+  "nov25_A_XS (775/763: 0.97-0.99 pass)"
+ ],
+ "manipulation_check": "pooled over both MT arms (step_summary of 775 post775, rank deciles): median over updates of lowest/top rank-decile median step <= 0.2 AND median of the two arms update-1 median step <= 2 mm; each arm also asserts the applied group eps equal the sealed values. Failure: mechanical diagnosis/repair inside the cap; if no bug -> UNREALIZED, stop.",
+ "gate_O1": "both MT arms strict_final == 12 AND loss_final <= loss_start (truth-start loss on the same frames) + 1e-4",
+ "branches": {
+  "order": [
+   "OPT-FAIL",
+   "LAW",
+   "HOLD",
+   "GO-REAL"
+  ],
+  "OPT_FAIL": "O1 fails, or any MS half loses a starting strict pipe. If O1 fails, XS/MS/XT arms are skipped (budget unspent).",
+  "LAW": "O1 holds, MS loses nothing, any XS half loses a starting strict pipe",
+  "HOLD": "nothing lost in MS or XS, but XS pooled convertible made strict < half of pooled convertible (R7) OR XS strict union over six halves < 8/12",
+  "GO_REAL": "O1 holds, nothing lost in MS or XS, XS meets R7 and XS union >= 8/12"
+ },
+ "shrink_ladder": {
+  "measured_after": "both MT arms",
+  "rule": "c = max MT process wall s; while spent + c*remaining_arms > 4450: drop next of [nov25_B_XT, nov18_B_XT, nov25_B_MS, nov18_B_MS]; never drop MT or XS"
+ },
+ "readouts": "775 post775 readout (eval771.evaluate unchanged): strict lib744 10mm/2deg + 30-mm sets, starting strict lost, convertible made strict, union, displacement, overlap components, skin distance, clamp counts, final vs truth loss, step readout; each cell beside the 775/763 old-optimizer cell (reused, not rerun)",
+ "gpu_cap_s": 4500.0,
+ "cpu_cap_s": 7200.0,
+ "inputs": {
+  "seal775": "d0af68d2e771d36d905947d1182ce8d4abe2d8d810880856faba4a0b6f697379",
+  "seal763": "fb0c842de9c68ea91a60ed4c3f2a6c2c8bfaa5a9106595d8a71398db2d778df4",
+  "core771_777": "447c547ec4e55d7417318a7029dbe84876c879cec8452da826849ab060515aa9",
+  "fork_commit_code": "288fd7d",
+  "scripts/arm777.py": "54150c9d51e86603768121821a2c1c9175a71d4b87181b9669622526c97166b0",
+  "scripts/calib777.py": "789d95affc4af9dbad41f96a68dfc884783496ccbf8cb4a06ee70637420e9b14",
+  "scripts/common777.py": "bec1a99c6abd257f00da3d4b528943ce08ed907d7c92acc89fffedb6fddf5df0",
+  "scripts/convert760.py": "da3b7fd5d8605cea7343003e282238115c9c42b389326ccb4c62bdcfed898db4",
+  "scripts/eval771.py": "8d9a97e9c23a35f6421454f45b88f88c252fb6f0f08a8380df75af06f1d18bb0",
+  "scripts/mkcfg777.py": "bbe191c7ba260455f1484931c24627e3244e5cffc4f4374b4d7dc403679c8516",
+  "scripts/post777.py": "1e277731f21cef64e72e32b64c0fe70d2b93f4fc19ce99e2bc0f7cb11ccb45fa",
+  "scripts/regress777.py": "c81b977bad0da642ed15b26fad531126c96833a153fbb1cc3a00edc14c7dfccd",
+  "scripts/run772.py": "98b299e80cd201ceaea8bdd2fc3f685ca9f121a1e0e31b93392fbb8a59654ce1",
+  "scripts/seal777.py": "749b8961f2902b25a25fba43567213e5b30562cf52a07d8a1432dbb70fbc250e",
+  "configs/fit777_dec8_MS.json": "3e87516bb0088b1e72c9e359beda1843bf4202956f47f1fcd371051890199ce6",
+  "configs/fit777_dec8_MT.json": "c44d479d6fc745086a7d8506643795d565092f7a2f4013089eb2f773a17fa018",
+  "configs/fit777_dec8_XS.json": "b2b6e2b542513d65edabfc8f089c27dc7344a32996315ee9e7ec84864ec3f1f4",
+  "configs/fit777_dec8_XT.json": "5d99efc406d90bf2dada63663e6c730d0e039cd1a375953c60c8051777d7593c",
+  "configs/fit777_nov18_MS.json": "f8401d5ecae3d6fcf11392a987bf59378b8a99f7e977feb0c78af90571785719",
+  "configs/fit777_nov18_MT.json": "91c0a91849ce2b364453cc31610705ac61fbaf2803df706f222778316dc73674",
+  "configs/fit777_nov18_XS.json": "ecf0f08bc1796ca5dda0198c22745180168277dbfa6012dfbaa38e533c6fd201",
+  "configs/fit777_nov18_XT.json": "112e63430fbd972718f75417bdd3e21b1c4577c17efc5c4ba56efff0647cb768",
+  "configs/fit777_nov25_MS.json": "19a42f95681fce1258cd5ab615c15d6c63b210481afd8b07a14e08a75a558733",
+  "configs/fit777_nov25_MT.json": "d7f995de3974d6c7cc3958dc7bbca240a90b4fd9eafcd0bc7497eab2d415000d",
+  "configs/fit777_nov25_XS.json": "d141abf6428d7650472fc290de074b4cf152498b16c26f212de8f080f06e9b3c",
+  "configs/fit777_nov25_XT.json": "ebcff7ba66e57b4dbde8843decf7f4ce79a93d0099d71e202b15046f841569c0",
+  "calib777_nov18": "8641020cf513e39ac892edec264d02f836c298080913d4630cca06cf680aa4bf",
+  "calib777_nov25": "e436df78c79e7406f6025385a96d4372bd58684130e0bb395aee42fa8a514144",
+  "calib777_dec8": "7c49742f9905f1f48abb39538a469af9dd3800e1c937d3194452f8d363f91ab0"
+ }
+}
