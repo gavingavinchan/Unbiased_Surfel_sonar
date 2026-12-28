@@ -214,7 +214,7 @@ class Trainer:
         # Absent -> the 771 construction exactly (every group eps=1e-15). Opacity/points never take a geometry eps.
         ge = (getattr(H, 'C', None) or {}).get('geometry_eps')
         ge = ge[H.half] if ge else {}
-        assert set(ge) <= {'xyz', 'rotation', 'scaling'}, ge
+        assert set(ge) <= {'xyz', 'rotation', 'scaling', 'opacity'}, ge
         self.geometry_eps = dict(ge)
         self.opt = torch.optim.Adam([dict(params=[t], lr=LR[k], name=k, **({'eps': float(ge[k])} if k in ge else {})) for k, t in M.params()],
                                     betas=(.9, .999), eps=1e-15)
