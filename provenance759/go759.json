@@ -1,0 +1,22 @@
+{
+ "P_final_s": {
+  "A": 14.904459105920978,
+  "B": 17.94654077803716
+ },
+ "N_k": {
+  "A": 37,
+  "B": 46
+ },
+ "forecast_gpu_s": {
+  "spent_startprof": 34.67,
+  "check_start": 125.0,
+  "arms": 1280,
+  "heldout": 144.57999999999998,
+  "check_final": 230.0,
+  "total": 1814.25
+ },
+ "cap_gpu_s": 2700.0,
+ "line85": 2295.0,
+ "go": true,
+ "note": "frame time 0.42 s = 774 step-3 slowest post-warm-up check frame; Dec8 start-profile frame median 0.39 s; 20 s start-up per process"
+}

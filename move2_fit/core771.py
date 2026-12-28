@@ -81,8 +81,15 @@ class Half:
         self.C = C; self.half = half
         g = dict(np.load(C['starts'][half]))
         self.g = g; self.N = len(g['timestamps_ms'])
-        self.rows = {int(r['timestamp_ms']): r for r in csv.DictReader(open(C['poses_csv']))}
-        self.S = np.array(json.loads(Path(C['frame_json']).read_text())['dives']['nov25']['shared_from_dive'])
+        # 759: dive / frame key / pose timestamp column from the config; defaults reproduce 771-774 (Nov25) exactly.
+        dive = C.get('dive', 'nov25'); fkey = C.get('frame_key', 'shared_from_dive')
+        rows = list(csv.DictReader(open(C['poses_csv'])))
+        if 'timestamp_ms' in rows[0]:
+            self.rows = {int(r['timestamp_ms']): r for r in rows}
+        else:   # Dec8 ballpose CSVs: ms from the sonar file name (742 lib675.poses convention)
+            import re
+            self.rows = {int(re.findall(r'(\d+)\.png', r['sonar_path'])[0]): r for r in rows}
+        self.S = np.array(json.loads(Path(C['frame_json']).read_text())['dives'][dive][fkey])
         self.son = Path(C['sonar_dir'])
         self.cfg = build_debug_sonar_config({'SONAR_RANGE_ORIGIN': str(C['range_start_m']), 'SONAR_RANGE_SPAN': '3',
                                              'SONAR_PIXEL_CENTER_OFFSET': '.5', 'SONAR_POSE_MODE': 'poses_are_sonar'}, device=DEV)

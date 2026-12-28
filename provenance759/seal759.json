@@ -1,0 +1,80 @@
+{
+ "brief": "759",
+ "written_before_any_gpu_work": true,
+ "inherits": "seal774 (SHA256 1a532937243e0263e9d53279632f9143b46300cb912ecf247e5458ef928de55a) design: k, arm rules, check adapter, held-out, success",
+ "inputs": {
+  "fit759_sha256": "5b7250f45cd4755086942f97d06235d8bb643739c0ee0cf3cf118e527a011e33",
+  "fit772_sha256_inherited_env": "db3f4db00a13cbd17b1d5aa04edb3b1474e6b4833884e669ead904b5ed6b8fdc",
+  "start_A": "7ea6900a340893882f775f50bda163e66251074bbbb8e04962cb555630267ffb",
+  "start_B": "8b221ec0de800c80b583d5b8ba94954166382cd70fb7cfb5d0d65902d8624bb6",
+  "protocol_sha256": "96dc8e9be7492877083b67570944f3396eacedb5ea5972e8b0c2074291bb8321",
+  "loader_sha256": "f7e1ce77226b3aa931a001bfc2704e2a0b93ccd570f18e61f2f287b44c430224",
+  "manifest_pin": "83d4092ae206bfc591013498b5c336f5b533cad9c892ed258289e0d5499fd7ad",
+  "fork_base": "8a22455 (exp/774-nov25-free-surfel-pairs, renderer/trainer = 772 c8fef50)",
+  "fork_branch": "exp/759-real-dec8-free-surfel"
+ },
+ "k": 8,
+ "k_note": "inherited unchanged (758 completion index: k=8, ladder d, seed 0); not re-selected on Dec8",
+ "seeds_run": [
+  0
+ ],
+ "seeds_note": "brief asks seeds 0/1; 758 adopted design is seed 0 only. Seed 1 (4 more 300-s arms + checks, ~1,450 GPU-s) does not fit 759 cap 2,700 GPU-s after seed 0 (~1,650 forecast); not run, no borrowing",
+ "P_final_rule": "P_final_s[h] = measured k-strided start profile pass_s + nnls_s for Dec8 half h (the analogue of 772 P_s used by seal774), written to go759.json before arms",
+ "arm": {
+  "budget_s": 300.0,
+  "reserve_s": 30.0,
+  "U_worst_s": 6.43117312900722,
+  "S_worst_s": 0.005012799985706806,
+  "seed": 0,
+  "order": [
+   "A_TRUE",
+   "A_NOMOTION",
+   "B_TRUE",
+   "B_NOMOTION"
+  ],
+  "train_set": "strided TRAIN positions range(0,N_half,k) (update772 convention); N_half = strided count",
+  "continue_rule": "next update only if active + U_worst + S_worst + P_final + reserve <= 300",
+  "refit_rule": "S1: amplitudes refitted (full strided NNLS profile) when a complete strided pass finishes; if after that refit no further update fits, that refit is the final profile; otherwise final profile at the end",
+  "label_rule": "complete-pass arm if updates*4 >= N_k else sub-epoch development attempt",
+  "checkpoint": "atomic after every update (core771 Trainer.save), lost interval since last checkpoint charged 30 s",
+  "start": "759 start_{h}.npz geometry + k-strided start-profile amplitudes and energy (startprof759.py)"
+ },
+ "check_adapter": {
+  "frames": "eval771.check_frames(): v1 42 ids x arms nominal (RangeMax 3.0) and x1.072 (3.216, the frozen scorer own arm, never a fit) + corrected41 41 ids nominal = 125 renders per map",
+  "poses": "poses_shared (world-from-sonar FLU, shared cube frame), no Nov25 bearing (-1.8 deg is Nov25-specific), range origin 0, span RangeMax, pixel centre .5",
+  "prediction": "blur3(a_n*narrow + a_f*faint + sum_k a_k*point_k) with TRAIN-frozen k-specific amplitudes; Nov25 range-spline background EXCLUDED (dive nuisance); no Dec8 refit",
+  "points": "8x8 quadrature of ACTIVE map (eval771.quadrature(subset(g,mask)))",
+  "scorer": "eval771.fixed_checks -> bin/real_check.sh unchanged; corrected41 via eval771.corrected41",
+  "note": "these start-row scores cannot influence k or the ladder (k sealed here; ladder uses only timings)"
+ },
+ "check_adapter_note": "unchanged 774 adapter (origin 0, no bearing, background excluded) so Dec8 rows compare with Nov25 rows; no Dec8 start/bearing added to the check",
+ "heldout": {
+  "metric": "cut = 1 - sum((Y-F)^2)/sum(Y^2), opposite half, frozen coefficients, every-th frame of full opposite half per ladder",
+  "resamples": 4000,
+  "block_s": 5.0,
+  "seed": 758,
+  "rows": [
+   "TRUE-NOMOTION",
+   "TRUE-start",
+   "NOMOTION-start"
+  ],
+  "every": 8,
+  "ladder": "d (every 8th opposite-half frame)"
+ },
+ "success": {
+  "development": ">=3 strict pipes BOTH halves, no starting strict pipe lost, strict gain over unmasked converted start AND identical-mask profiled start, held-out cut TRUE>NOMOTION both directions"
+ },
+ "env_invariants": {
+  "SONAR_VISIBILITY_DIAGNOSTICS": "off",
+  "deterministic_algorithms": true,
+  "window": "SONAR_ELEVATION_APERTURE_UP_DEG=-25.5,10.5"
+ },
+ "disclosed": {
+  "range_start_m": 0.04,
+  "bearing_deg": -2.0,
+  "why": "742 rule start_joint_s0 / bearing_deg dec8: the Dec8 v2 seeds were mapped at these values (P1); physical-facts working Dec8 start ~30 mm not used",
+  "x1072": "frozen v1 scorer range arm only"
+ },
+ "gpu_cap_s": 2700.0,
+ "cpu_cap_s": 3600.0
+}

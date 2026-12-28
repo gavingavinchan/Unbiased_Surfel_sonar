@@ -1,0 +1,32 @@
+{
+ "name": "772 rerun of the 771 identity-specific S2(b) gate under the declared vertical window",
+ "source_of_definition": "docs/planner-staging/62aec8dacd8c40fea8e8b71dcb2dc230/REVIEW.md S2(b), lines 65-75",
+ "written": "772, before this rerun; changes from 771 rule fb7da25b... listed in changes_from_771",
+ "seed": "data/echo_peak_move2_handoff_v2/seeds/nov25_{A,B}_v2.json (all level + all up0 upright segments; v2 = no 747 removal), via loader.load_half_seed(PACK,'nov25',h,'v2', manifest pin 83d4092a...)",
+ "adapter_start": "experiments/765-resume-nov25-free-surfel-fit-with-exact-renderer-repair/outputs/start_{h}.npz (sha must equal 771 preflight starts); axis sample j belongs to segment ids[8j,0] (convert758: 8 ring surfels per axis station, stations n=ceil(L/0.01)+1)",
+ "adapter_poses": "T = shared_from_dive(nov25) @ T(poses.csv row with timestamp_ms), data/real_cube_nov25_ballpose_v1/poses.csv, exactly as 765 cpu_gates.py",
+ "member_identities": {
+  "method": "re-run the unchanged 745 fitter (lib745.Fitter745 / lib742.Fitter, imported read-only from experiments/745-*/scripts) on 742 outputs/real_peaks_nov25.npy restricted to half h with run745's mask x['half'][P[:,0]]==h, start 0.0488, bearing -1.8, rule742.json from 745 configs; level = fit_lines(); up0 = fit_uprights() with shift 0 after restoring used from the level stage (fit_two order)",
+  "reproduction_bar": "segment counts equal; per segment (matched by component + original_index) peaks, frames, blocks equal and max |A,B endpoint diff| <= 5e-8 m against real745_nov25.json fits['true|h'] and against the seed file; otherwise passed=null with the differences reported",
+  "member_index_space": "members index P[m] (half-masked peak rows, original order); mapped back to rows of real_peaks_nov25.npy via flatnonzero(m)"
+ },
+ "projection_primary": "765 cpu_gates.py exactly: q=(axis-T[:3,3])@T[:3,:3]; dist=|q|; az=-deg(atan2(q1,q0))-1.8; el=deg(asin(q2/dist)); rg=dist-0.01065-0.0488; sample valid iff -25.5<=el<=10.5 (772 declared window; el is elevation-up) and |az|<=60 and 0<=rg<=3",
+ "peak_coordinates": "range=(row+0.5)*0.015 m; bearing=(col+0.5)*120/256-60 deg (742 / cpu_gates)",
+ "tolerances": {
+  "range_m": 0.03,
+  "bearing_deg": 2.5,
+  "comparison": "<= (inclusive), as lib742.line_members tol_r/tol_az and cpu_gates"
+ },
+ "identity_rule": "a member peak of seed segment s (frame f) is recovered iff some valid axis sample of segment s ONLY, projected with frame f's adapter pose, lies within both tolerances of that peak",
+ "denominator": "sum over the half's seed segments of inert.peaks (equals total re-fit members when reproduction passes)",
+ "pass_bar": "recovered_members / inert_peaks_total >= 0.90, per half",
+ "secondary_reported_not_gating": [
+  "same identity count with the historical symmetric |el|<=10 admission",
+  "765-style non-identity count under the declared window"
+ ],
+ "changes_from_771": [
+  "elevation admission |el|<=10 -> [-25.5,10.5] (brief 772 step 4)",
+  "reproduction bar 1e-9 m -> 5e-8 m (745 parity bar; disclosed seal correction, brief 772 step 4)",
+  "pass bar 0.90 and 30 mm / 2.5 deg unchanged"
+ ]
+}
