@@ -1,0 +1,446 @@
+{
+ "harness_commit": "2a90cf307ba99e39fcc6f011b70c4be6618e6dea",
+ "fork_branch": "exp/775-matched-law-twin",
+ "fork_commit": "see RESULTS (final push)",
+ "fork_base": "36cc1ae (763)",
+ "dataset_versions": {
+  "inputs": "763 outputs (synthetic frames, truth maps, starts) read-only; real_cube_{nov18,dec8,nov25}_ballpose_v1 poses; cube_frame_three_dives_v1"
+ },
+ "config_path": "configs/seal775.json, configs/fit775_<dive>_{X_truth,G1,M_truth,M_map}.json",
+ "metrics": {
+  "arms": {
+   "nov18_B_MS": {
+    "strict_start": 4,
+    "strict_final": 6,
+    "lost": [],
+    "gained": [
+     "leg MM",
+     "leg PP"
+    ],
+    "convertible": [
+     "leg MM",
+     "leg PP"
+    ],
+    "convertible_made_strict": [
+     "leg MM",
+     "leg PP"
+    ],
+    "loss_start": 0.26255946252061074,
+    "loss_final": 0.23213268571429438,
+    "truth_loss_same_frames": 0.22536421484552327,
+    "label": "complete-pass arm",
+    "passes": 4.19672131147541,
+    "updates": 64,
+    "active_s": 262.3060278269695,
+    "displacement_mm": {
+     "median": 72.46016527521701,
+     "p95": 165.3199239651032,
+     "max": 302.00029336734826
+    },
+    "steps": {
+     "updates": 64,
+     "decile_source": [
+      "value-bucket"
+     ],
+     "median_frac_low_decile_ge1mm": 0.5326278659611993,
+     "frac_low_available_updates": 55,
+     "median_low_over_top_step": 0.4512037327383279,
+     "median_low_share_of_displacement": 0.07128803199362319,
+     "first_update_median_step_mm": 8.660245686769485,
+     "last_update_median_step_mm": 1.555680762976408,
+     "median_step_mm": 1.6907876706682146,
+     "median_zero_grad_frac": null,
+     "median_zero_grad_disp_share": null
+    }
+   },
+   "nov18_B_MT": {
+    "strict_start": 12,
+    "strict_final": 9,
+    "lost": [
+     "bottom MM-PM",
+     "leg PM",
+     "top MM-PM"
+    ],
+    "gained": [],
+    "convertible": [],
+    "convertible_made_strict": [],
+    "loss_start": 0.22536421484552327,
+    "loss_final": 0.228693441305586,
+    "truth_loss_same_frames": 0.22536421484552327,
+    "label": "complete-pass arm",
+    "passes": 4.39344262295082,
+    "updates": 67,
+    "active_s": 262.9305404309416,
+    "displacement_mm": {
+     "median": 60.66172466590018,
+     "p95": 134.9627127403666,
+     "max": 228.03805602921236
+    },
+    "steps": {
+     "updates": 67,
+     "decile_source": [
+      "value-bucket"
+     ],
+     "median_frac_low_decile_ge1mm": 0.6033653846153846,
+     "frac_low_available_updates": 48,
+     "median_low_over_top_step": 0.4857619233173665,
+     "median_low_share_of_displacement": 0.08175112309915498,
+     "first_update_median_step_mm": 8.660245686769485,
+     "last_update_median_step_mm": 1.1409219587221742,
+     "median_step_mm": 1.6090129502117634,
+     "median_zero_grad_frac": null,
+     "median_zero_grad_disp_share": null
+    }
+   },
+   "nov18_B_XT": {
+    "strict_start": 12,
+    "strict_final": 6,
+    "lost": [
+     "leg MM",
+     "leg MP",
+     "leg PM",
+     "leg PP",
+     "top MM-PM",
+     "top PM-PP"
+    ],
+    "gained": [],
+    "convertible": [],
+    "convertible_made_strict": [],
+    "loss_start": 0.26759591562424584,
+    "loss_final": 0.1909206915836414,
+    "truth_loss_same_frames": 0.26759591562424584,
+    "label": "complete-pass arm",
+    "passes": 4.19672131147541,
+    "updates": 64,
+    "active_s": 258.7988691339269,
+    "displacement_mm": {
+     "median": 66.6373898526285,
+     "p95": 134.48234518711752,
+     "max": 214.6514395606956
+    },
+    "steps": {
+     "updates": 64,
+     "decile_source": [
+      "value-bucket"
+     ],
+     "median_frac_low_decile_ge1mm": 0.7427884615384615,
+     "frac_low_available_updates": 52,
+     "median_low_over_top_step": 0.6919993295090092,
+     "median_low_share_of_displacement": 0.08606001336782104,
+     "first_update_median_step_mm": 8.660245686769485,
+     "last_update_median_step_mm": 1.5596180455759168,
+     "median_step_mm": 1.7915615462698042,
+     "median_zero_grad_frac": null,
+     "median_zero_grad_disp_share": null
+    }
+   },
+   "nov25_B_MS": {
+    "strict_start": 5,
+    "strict_final": 5,
+    "lost": [],
+    "gained": [],
+    "convertible": [
+     "bottom MM-PM"
+    ],
+    "convertible_made_strict": [],
+    "loss_start": 0.35332145592440184,
+    "loss_final": 0.3497935491029441,
+    "truth_loss_same_frames": 0.3255613097366575,
+    "label": "complete-pass arm",
+    "passes": 1.7105263157894737,
+    "updates": 65,
+    "active_s": 265.76909266097937,
+    "displacement_mm": {
+     "median": 56.81072125131258,
+     "p95": 154.5018280484262,
+     "max": 274.78251636277383
+    },
+    "steps": {
+     "updates": 65,
+     "decile_source": [
+      "rank"
+     ],
+     "median_frac_low_decile_ge1mm": 0.4866310160427807,
+     "frac_low_available_updates": 65,
+     "median_low_over_top_step": 0.3283919759730951,
+     "median_low_share_of_displacement": 0.06521500112820515,
+     "first_update_median_step_mm": 8.660245686769485,
+     "last_update_median_step_mm": 1.044599455781281,
+     "median_step_mm": 1.6354098916053772,
+     "median_zero_grad_frac": 0.03940798858773181,
+     "median_zero_grad_disp_share": 0.023180418114231185
+    }
+   },
+   "nov25_B_MT": {
+    "strict_start": 12,
+    "strict_final": 10,
+    "lost": [
+     "bottom MM-MP",
+     "leg PM"
+    ],
+    "gained": [],
+    "convertible": [],
+    "convertible_made_strict": [],
+    "loss_start": 0.3255613097366575,
+    "loss_final": 0.3410482257128251,
+    "truth_loss_same_frames": 0.3255613097366575,
+    "label": "complete-pass arm",
+    "passes": 1.5789473684210527,
+    "updates": 60,
+    "active_s": 264.4050191710703,
+    "displacement_mm": {
+     "median": 51.10980611863842,
+     "p95": 148.91334802804604,
+     "max": 257.8360828785679
+    },
+    "steps": {
+     "updates": 60,
+     "decile_source": [
+      "rank"
+     ],
+     "median_frac_low_decile_ge1mm": 0.6610576923076923,
+     "frac_low_available_updates": 60,
+     "median_low_over_top_step": 0.5495980016358086,
+     "median_low_share_of_displacement": 0.08055786900014325,
+     "first_update_median_step_mm": 8.660245686769485,
+     "last_update_median_step_mm": 1.0324674658477306,
+     "median_step_mm": 1.9561679800972342,
+     "median_zero_grad_frac": 0.01578525641025641,
+     "median_zero_grad_disp_share": 0.01091403476424651
+    }
+   },
+   "nov25_B_XT": {
+    "strict_start": 12,
+    "strict_final": 11,
+    "lost": [
+     "top MM-PM"
+    ],
+    "gained": [],
+    "convertible": [],
+    "convertible_made_strict": [],
+    "loss_start": 0.328014827212928,
+    "loss_final": 0.3196696165939266,
+    "truth_loss_same_frames": 0.328014827212928,
+    "label": "complete-pass arm",
+    "passes": 1.5789473684210527,
+    "updates": 60,
+    "active_s": 267.0074403639883,
+    "displacement_mm": {
+     "median": 65.80702674961887,
+     "p95": 152.5025710953759,
+     "max": 235.77478391854947
+    },
+    "steps": {
+     "updates": 60,
+     "decile_source": [
+      "rank"
+     ],
+     "median_frac_low_decile_ge1mm": 0.6009615384615384,
+     "frac_low_available_updates": 60,
+     "median_low_over_top_step": 0.4263960017629501,
+     "median_low_share_of_displacement": 0.0706107269640468,
+     "first_update_median_step_mm": 8.660245686769485,
+     "last_update_median_step_mm": 1.135625527240336,
+     "median_step_mm": 1.8606099765747786,
+     "median_zero_grad_frac": 0.036298076923076926,
+     "median_zero_grad_disp_share": 0.021948378163990895
+    }
+   },
+   "dec8_A_MS": {
+    "strict_start": 4,
+    "strict_final": 4,
+    "lost": [
+     "top PM-PP"
+    ],
+    "gained": [
+     "bottom PM-PP"
+    ],
+    "convertible": [
+     "bottom PM-PP",
+     "top PM-PP"
+    ],
+    "convertible_made_strict": [
+     "bottom PM-PP"
+    ],
+    "loss_start": 0.3467527419046654,
+    "loss_final": 0.3364551414321951,
+    "truth_loss_same_frames": 0.3218222175921638,
+    "label": "complete-pass arm",
+    "passes": 5.513513513513513,
+    "updates": 51,
+    "active_s": 264.15992011805065,
+    "displacement_mm": {
+     "median": 55.93189595077113,
+     "p95": 119.99476113034495,
+     "max": 208.7877276840003
+    },
+    "steps": {
+     "updates": 51,
+     "decile_source": [
+      "rank"
+     ],
+     "median_frac_low_decile_ge1mm": 0.4979253112033195,
+     "frac_low_available_updates": 51,
+     "median_low_over_top_step": 0.3715259318939016,
+     "median_low_share_of_displacement": 0.07436824266611271,
+     "first_update_median_step_mm": 8.660245686769485,
+     "last_update_median_step_mm": 1.1040781391784549,
+     "median_step_mm": 1.6275731613859534,
+     "median_zero_grad_frac": 0.06699889258028793,
+     "median_zero_grad_disp_share": 0.04317826076178929
+    }
+   },
+   "dec8_B_MS": {
+    "strict_start": 3,
+    "strict_final": 2,
+    "lost": [
+     "top MM-MP"
+    ],
+    "gained": [],
+    "convertible": [],
+    "convertible_made_strict": [],
+    "loss_start": 0.3562960686806104,
+    "loss_final": 0.34159581241766684,
+    "truth_loss_same_frames": 0.3239309133499728,
+    "label": "complete-pass arm",
+    "passes": 3.217391304347826,
+    "updates": 37,
+    "active_s": 268.05739204597194,
+    "displacement_mm": {
+     "median": 63.09457347371891,
+     "p95": 128.76707364618517,
+     "max": 183.9501754199935
+    },
+    "steps": {
+     "updates": 37,
+     "decile_source": [
+      "rank"
+     ],
+     "median_frac_low_decile_ge1mm": 0.7286486486486486,
+     "frac_low_available_updates": 37,
+     "median_low_over_top_step": 0.48222623505385226,
+     "median_low_share_of_displacement": 0.07079381879180405,
+     "first_update_median_step_mm": 8.660245686769485,
+     "last_update_median_step_mm": 1.7080805264413357,
+     "median_step_mm": 2.47760652564466,
+     "median_zero_grad_frac": 0.08499134948096886,
+     "median_zero_grad_disp_share": 0.055517485212719986
+    }
+   },
+   "nov18_A_MS": {
+    "strict_start": 2,
+    "strict_final": 6,
+    "lost": [],
+    "gained": [
+     "leg MM",
+     "leg MP",
+     "leg PM",
+     "leg PP"
+    ],
+    "convertible": [
+     "leg MM",
+     "leg MP",
+     "leg PM",
+     "leg PP"
+    ],
+    "convertible_made_strict": [
+     "leg MM",
+     "leg MP",
+     "leg PM",
+     "leg PP"
+    ],
+    "loss_start": 0.28022361002357,
+    "loss_final": 0.2520597580327875,
+    "truth_loss_same_frames": 0.24635395376505798,
+    "label": "complete-pass arm",
+    "passes": 3.873015873015873,
+    "updates": 61,
+    "active_s": 264.0739798040595,
+    "displacement_mm": {
+     "median": 65.08552101858115,
+     "p95": 187.5770757711888,
+     "max": 301.35125792911134
+    },
+    "steps": {
+     "updates": 61,
+     "decile_source": [
+      "rank"
+     ],
+     "median_frac_low_decile_ge1mm": 0.5816876122082586,
+     "frac_low_available_updates": 61,
+     "median_low_over_top_step": 0.4077209223237736,
+     "median_low_share_of_displacement": 0.06397647380080534,
+     "first_update_median_step_mm": 8.660247549414635,
+     "last_update_median_step_mm": 1.3818057486787438,
+     "median_step_mm": 1.860853866674006,
+     "median_zero_grad_frac": 0.0617816091954023,
+     "median_zero_grad_disp_share": 0.036672587888039086
+    }
+   },
+   "nov25_A_MS": {
+    "strict_start": 5,
+    "strict_final": 5,
+    "lost": [],
+    "gained": [],
+    "convertible": [
+     "top MM-PM"
+    ],
+    "convertible_made_strict": [],
+    "loss_start": 0.3625314572759681,
+    "loss_final": 0.3573919878147595,
+    "truth_loss_same_frames": 0.3404935492370627,
+    "label": "sub-epoch development attempt",
+    "passes": 0.993103448275862,
+    "updates": 36,
+    "active_s": 266.10229875706136,
+    "displacement_mm": {
+     "median": 51.28929474867918,
+     "p95": 119.44726602022126,
+     "max": 204.08433741218147
+    },
+    "steps": {
+     "updates": 36,
+     "decile_source": [
+      "rank"
+     ],
+     "median_frac_low_decile_ge1mm": 0.7117248062015504,
+     "frac_low_available_updates": 36,
+     "median_low_over_top_step": 0.4885400245166338,
+     "median_low_share_of_displacement": 0.07294872757330947,
+     "first_update_median_step_mm": 8.660245686769485,
+     "last_update_median_step_mm": 1.6772770322859287,
+     "median_step_mm": 2.4475365644320846,
+     "median_zero_grad_frac": 0.07641582622187743,
+     "median_zero_grad_disp_share": 0.05408141438456245
+    }
+   }
+  },
+  "decision": {
+   "branch": "F",
+   "ms_any_start_strict_lost": true,
+   "mt_any_strict_lost": true,
+   "pooled_convertible": 10,
+   "pooled_made_strict": 7,
+   "missing_arms": [],
+   "mt_pooled_steps": {
+    "updates": 127,
+    "decile_source": [
+     "rank",
+     "value-bucket"
+    ],
+    "median_frac_low_decile_ge1mm": 0.6594551282051282,
+    "frac_low_available_updates": 108,
+    "median_low_over_top_step": 0.5080295186283225,
+    "median_low_share_of_displacement": 0.08060258858636973,
+    "first_update_median_step_mm": 8.660245686769485,
+    "last_update_median_step_mm": 1.0324674658477306,
+    "median_step_mm": 1.8691036384552717,
+    "median_zero_grad_frac": 0.01578525641025641,
+    "median_zero_grad_disp_share": 0.01091403476424651
+   },
+   "step_rule_names": "optimizer change"
+  },
+  "gpu_process_s": 3457.0,
+  "cpu_s_in_gpu_processes": 3455.0
+ }
+}

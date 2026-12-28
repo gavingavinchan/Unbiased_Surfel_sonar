@@ -17,7 +17,7 @@ for ax, (d, h) in zip(axs.ravel(), halves):
     for i, fr in enumerate(('M', 'X')):
         for j, s in enumerate(('map', 'truth')):
             c = cells[(fr, s)]
-            if c is None: txt, col = 'not run', '0.9'
+            if c is None: txt, col = 'not in design', '0.9'
             else:
                 lost = len(c['lost']) if isinstance(c['lost'], list) else 0; txt = f"{c['strict_start']} -> {c['strict_final']}\n{'lost ' + str(lost) if lost else 'none lost'}"
                 col = '#f4b6b6' if lost or c['strict_final'] < c['strict_start'] else ('#b9e3b9' if c['strict_final'] > c['strict_start'] else '#f2f2c8')
