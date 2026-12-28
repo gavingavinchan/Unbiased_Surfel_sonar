@@ -1,0 +1,53 @@
+{
+ "starts": {
+  "A": "/home/gavin/sonar-recon/experiments/760-real-nov18-unchanged-free-surfel-fit/outputs/start_A.npz",
+  "B": "/home/gavin/sonar-recon/experiments/760-real-nov18-unchanged-free-surfel-fit/outputs/start_B.npz"
+ },
+ "poses_csv": "/home/gavin/sonar-recon/data/real_cube_nov18_ballpose_v1/poses.csv",
+ "frame_json": "/home/gavin/sonar-recon/data/cube_frame_three_dives_v1/frame.json",
+ "sonar_dir": "/home/gavin/ros2_ws/output/session_2025-11-18_15-55-57_frames/sonar",
+ "range_start_m": 0.04,
+ "bearing_deg": -0.7,
+ "env": {
+  "SONAR_VISIBILITY_KERNEL": "fused770",
+  "SONAR_VISIBILITY_DIAGNOSTICS": "off",
+  "SONAR_DEPOSITION_CHECKPOINT": "1",
+  "SONAR_RENDER_MODE": "2dgs",
+  "SONAR_RETURN_MODEL": "area_r4",
+  "SONAR_OCCLUSION_MODE": "ray_binned",
+  "SONAR_VISIBILITY_RULE": "ray_depth_layers",
+  "SONAR_VISIBILITY_PRECISION": "shared64_409",
+  "SONAR_ELEV_MODEL": "overlap_sum",
+  "SONAR_RASTER_FOOTPRINT_NORM": "mass",
+  "SONAR_DEPOSITION_CONTRACT": "intrinsic_screen_mass_c1_456_v1",
+  "SONAR_INTENSITY_GAIN": "1",
+  "SONAR_ELEV_BINS": "8",
+  "SONAR_USE_CUDA_RASTERIZER": "0",
+  "OMP_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "NUMEXPR_NUM_THREADS": "1",
+  "PYTHONDONTWRITEBYTECODE": "1",
+  "SONAR_ELEVATION_APERTURE_UP_DEG": "-25.5,10.5",
+  "CUBLAS_WORKSPACE_CONFIG": ":4096:8"
+ },
+ "ladder_step": null,
+ "label": "sub-epoch development attempt",
+ "aperture": {
+  "el_up_deg": [
+   -25.5,
+   10.5
+  ],
+  "renderer_elevation_rad": "[-radians(10.5), +radians(25.5)] (+down)",
+  "beam": "exp(-0.5((el_up+7.5)/9)^2), e^-2 band",
+  "lattice": "2^-19 rad signed clearance, closed"
+ },
+ "train_stride": 1,
+ "deterministic_algorithms": {
+  "enabled": true,
+  "repair": "772 mechanical repair: torch.use_deterministic_algorithms(True) so seed-0 updates are reproducible; without it GPU atomic accumulation jitters gradients by ~1e-10 and Adam(eps=1e-15) turns sign flips of near-zero scale gradients into full lr steps (restart diff 0.0455). Law, rates, eps and clamps unchanged."
+ },
+ "dive": "nov18",
+ "frame_key": "shared_from_dive",
+ "note760": "fit772.json env unchanged; only dive inputs: Nov18 real_cube_nov18_ballpose_v1/poses.csv (timestamp_ms) + frame.json nov18 shared_from_dive (the single 90 deg turn, applied once in core771.Half), 742 rule start_joint_s0 0.04 m and bearing nov18 -0.7 deg (the values the Nov18 v2 seeds were mapped at), starts = 760 converted Nov18 v2 halves"
+}

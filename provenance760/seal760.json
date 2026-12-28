@@ -1,0 +1,81 @@
+{
+ "brief": "760",
+ "written_before_any_gpu_work": true,
+ "inherits": "seal774 (SHA256 1a532937243e0263e9d53279632f9143b46300cb912ecf247e5458ef928de55a) design: k, arm rules, check adapter, held-out, success",
+ "inputs": {
+  "fit760_sha256": "ef70688aeeac60b9dd16597b679d154c3ba1d951a434952811dd2113ce5b4c31",
+  "fit772_sha256_inherited_env": "db3f4db00a13cbd17b1d5aa04edb3b1474e6b4833884e669ead904b5ed6b8fdc",
+  "start_A": "029ed65a7064c7ebfdd1b79fd44a7fbb074c6885ba6befb77aa4fbb1366685a6",
+  "start_B": "ff01d24e8a560cee15d6717a3e4ae4c25a560558fb83ff5785a873e27b1d877a",
+  "protocol_sha256": "96dc8e9be7492877083b67570944f3396eacedb5ea5972e8b0c2074291bb8321",
+  "loader_sha256": "f7e1ce77226b3aa931a001bfc2704e2a0b93ccd570f18e61f2f287b44c430224",
+  "manifest_pin": "83d4092ae206bfc591013498b5c336f5b533cad9c892ed258289e0d5499fd7ad",
+  "fork_base": "1d1d6cd (exp/759-real-dec8-free-surfel; core771.Half dive inputs b4e9748; renderer/trainer = 772 c8fef50)",
+  "fork_branch": "exp/760-real-nov18-free-surfel"
+ },
+ "k": 8,
+ "k_note": "inherited unchanged (758 completion index: k=8, ladder d, seed 0); not re-selected on Nov18 (identical to 759)",
+ "seeds_run": [
+  0
+ ],
+ "seeds_note": "brief asks seeds 0/1; 758 adopted design is seed 0 only. Seed 1 (4 more 300-s arms + checks, ~1,400 GPU-s as measured on 759) does not fit 760 cap 2,700 GPU-s after seed 0 (forecast in go760.json); not run, no borrowing; identical to 759 so the three dives compare; not run, no borrowing",
+ "P_final_rule": "P_final_s[h] = measured k-strided start profile pass_s + nnls_s for Nov18 half h (the analogue of 772 P_s used by seal774), written to go760.json before arms",
+ "arm": {
+  "budget_s": 300.0,
+  "reserve_s": 30.0,
+  "U_worst_s": 6.43117312900722,
+  "S_worst_s": 0.005012799985706806,
+  "seed": 0,
+  "order": [
+   "A_TRUE",
+   "A_NOMOTION",
+   "B_TRUE",
+   "B_NOMOTION"
+  ],
+  "train_set": "strided TRAIN positions range(0,N_half,k) (update772 convention); N_half = strided count",
+  "continue_rule": "next update only if active + U_worst + S_worst + P_final + reserve <= 300",
+  "refit_rule": "S1: amplitudes refitted (full strided NNLS profile) when a complete strided pass finishes; if after that refit no further update fits, that refit is the final profile; otherwise final profile at the end",
+  "label_rule": "complete-pass arm if updates*4 >= N_k else sub-epoch development attempt",
+  "checkpoint": "atomic after every update (core771 Trainer.save), lost interval since last checkpoint charged 30 s",
+  "start": "760 start_{h}.npz geometry + k-strided start-profile amplitudes and energy (startprof760.py)"
+ },
+ "check_adapter": {
+  "frames": "eval771.check_frames(): v1 42 ids x arms nominal (RangeMax 3.0) and x1.072 (3.216, the frozen scorer own arm, never a fit) + corrected41 41 ids nominal = 125 renders per map",
+  "poses": "poses_shared (world-from-sonar FLU, shared cube frame), no Nov25 bearing (-1.8 deg is Nov25-specific), range origin 0, span RangeMax, pixel centre .5",
+  "prediction": "blur3(a_n*narrow + a_f*faint + sum_k a_k*point_k) with TRAIN-frozen k-specific amplitudes; Nov25 range-spline background EXCLUDED (dive nuisance); no Dec8 refit",
+  "points": "8x8 quadrature of ACTIVE map (eval771.quadrature(subset(g,mask)))",
+  "scorer": "eval771.fixed_checks -> bin/real_check.sh unchanged; corrected41 via eval771.corrected41",
+  "note": "these start-row scores cannot influence k or the ladder (k sealed here; ladder uses only timings)"
+ },
+ "check_adapter_note": "unchanged 774 adapter (origin 0, no bearing, background excluded) so Nov18 rows compare with Nov25/Dec8 rows; maps checked cross-dive on the Dec8 fixed checks via shared frame; no Nov18 start/bearing added to the check",
+ "heldout": {
+  "metric": "cut = 1 - sum((Y-F)^2)/sum(Y^2), opposite half, frozen coefficients, every-th frame of full opposite half per ladder",
+  "resamples": 4000,
+  "block_s": 5.0,
+  "seed": 758,
+  "rows": [
+   "TRUE-NOMOTION",
+   "TRUE-start",
+   "NOMOTION-start"
+  ],
+  "every": 8,
+  "ladder": "d (every 8th opposite-half frame)"
+ },
+ "success": {
+  "development": ">=3 strict pipes BOTH halves, no starting strict pipe lost, strict gain over unmasked converted start AND identical-mask profiled start, held-out cut TRUE>NOMOTION both directions"
+ },
+ "env_invariants": {
+  "SONAR_VISIBILITY_DIAGNOSTICS": "off",
+  "deterministic_algorithms": true,
+  "window": "SONAR_ELEVATION_APERTURE_UP_DEG=-25.5,10.5"
+ },
+ "disclosed": {
+  "range_start_m": 0.04,
+  "bearing_deg": -0.7,
+  "why": "742 rule start_joint_s0 / bearing_deg nov18: the Nov18 v2 seeds were mapped at these values (P1); physical-facts working Nov18 start 57-66 mm not used (17-26 mm nearer); 743 perfect-cube strict ceiling in Nov18 half A = 2",
+  "frame": "frame.json nov18 shared_from_dive (90 deg turn) applied once in core771.Half; S2(b) adapter-vs-742-fitter pose diff 0.0",
+  "x1072": "frozen v1 scorer range arm only"
+ },
+ "gpu_cap_s": 2700.0,
+ "cpu_cap_s": 3600.0
+}

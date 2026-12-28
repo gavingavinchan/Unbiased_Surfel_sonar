@@ -1,0 +1,21 @@
+{
+  "halves": {
+    "A": {
+      "frames": 498,
+      "segments": 27,
+      "surfels": 7656,
+      "point_nuisances": 54,
+      "length_m": 9.176174682461173,
+      "seed_sha256": "3edce5262088974b838c863d071cbda8124aedba364fc9a2889e684778e47422"
+    },
+    "B": {
+      "frames": 481,
+      "segments": 24,
+      "surfels": 7808,
+      "point_nuisances": 48,
+      "length_m": 9.405307454264749,
+      "seed_sha256": "aefac647b77cb7614141bc83b4686a9a695fa104671dc155aaea1b93fc48aeda"
+    }
+  },
+  "negatives": "758 tested loader abort; not repeated"
+}

@@ -1,0 +1,48 @@
+{
+ "results": {
+  "A": {
+   "rank": 68,
+   "zero_columns": 0,
+   "kkt": 2.512479113647714e-10,
+   "rows": 3225600,
+   "declared_point_penalty": 0.001,
+   "extra_ridge": 0,
+   "nnls_s": 0.0005445299902930856,
+   "pass_s": 19.97091804794036,
+   "frame_median_s": 0.3109079960267991,
+   "frame_max_s": 0.7620879519963637,
+   "frames": 63,
+   "energy": 889.9450611113485,
+   "loss": 0.3015182396468721,
+   "source": "760 k=8 strided start profile",
+   "coef_obj": [
+    0.0,
+    2.5728023571776757
+   ]
+  },
+  "B": {
+   "rank": 62,
+   "zero_columns": 0,
+   "kkt": 2.5511326384730637e-10,
+   "rows": 3123200,
+   "declared_point_penalty": 0.001,
+   "extra_ridge": 0,
+   "nnls_s": 0.0004183719865977764,
+   "pass_s": 19.183669958030805,
+   "frame_median_s": 0.30692215694580227,
+   "frame_max_s": 0.3847301099449396,
+   "frames": 61,
+   "energy": 879.0008566980409,
+   "loss": 0.2961239551018959,
+   "source": "760 k=8 strided start profile",
+   "coef_obj": [
+    0.8916528342134589,
+    2.34466807424165
+   ]
+  }
+ },
+ "k": 8,
+ "peak_vram": 1376402944,
+ "process_s": 39.443335272953846,
+ "denied": []
+}
