@@ -39,7 +39,7 @@ def observed_step(*a, **kw):
                    zero_grad_disp_share=float(dsp[z].sum() / dsp.sum()))
     STEP.append(row); return out
 tr.opt.step = observed_step
-tag = f'{half}_s0_{arm}'; ck = E / f'outputs/{DV}/arms/ckpt_{tag}.pt'; ck.parent.mkdir(exist_ok=True)
+tag = f'{half}_s0_{arm}'; ck = E / f'outputs/{DV}/arms/ckpt_{tag}.pt'; ck.parent.mkdir(parents=True, exist_ok=True)
 active0 = 0.; refits = []
 if ck.exists():
     blob = tr.restore(ck); active0 = blob['active_s'] + blob.get('lost_charge_s', 0.); refits = blob.get('refits', []); STEP = blob.get('steps', []); log(f'resumed {tag} at {tr.updates} updates, active {active0:.1f}')
