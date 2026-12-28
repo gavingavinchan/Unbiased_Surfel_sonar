@@ -16,8 +16,8 @@ for half in 'AB':
   old=PT.SIDE,PT.FOUND_SIDE,PT.FOUND_ANG;PT.SIDE,PT.FOUND_SIDE,PT.FOUND_ANG=side,med,ang
   try:return PT.table(X)
   finally:PT.SIDE,PT.FOUND_SIDE,PT.FOUND_ANG=old
- strict=tier(.010,10.,2.);published=PT.table(X)
+ strict=tier(.010,10.,2.);published=PT.table(X);band60=tier(.060,60.,5.)
  convertible=[q['pipe'] for q in published['pipes'] if q['found'] and q['pipe'] not in strict['found_pipes']]
- out[half]=dict(axes=axes,strict_historical_lib744_tier=strict,published30=published,convertible_at30=convertible,expected_strict=5 if half=='A' else 4,expected30=7 if half=='A' else 4)
+ out[half]=dict(axes=axes,strict_historical_lib744_tier=strict,published30=published,convertible_at30=convertible,convertible_band60=[q['pipe'] for q in band60['pipes'] if q['pipe'] not in published['found_pipes'] and q['covered_m']>=.15],attribution_band60=band60,expected_strict=5 if half=='A' else 4,expected30=7 if half=='A' else 4)
  assert strict['found']==out[half]['expected_strict'] and published['found']==out[half]['expected30']
 (E/'outputs/start_readout.json').write_text(json.dumps(out,indent=2));print({h:{k:out[h][k]['found_pipes'] for k in ['strict_historical_lib744_tier','published30']} for h in out})
