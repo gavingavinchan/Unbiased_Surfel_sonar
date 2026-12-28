@@ -1,0 +1,107 @@
+{
+ "brief": "763",
+ "written_before_any_fit_gpu_work": true,
+ "generator_frozen": true,
+ "generator": "gen763.py: 743 render verbatim (parity: peak counts per half identical on all dives; bitwise Dec8; Nov18 12 rows <=0.031 grey, Nov25 2 rows <=0.0028 grey, GPU rounding, saved 743 peaks kept); fit pixels = float16(255*untreated render + same-dive raw empty-water grey, same noise_images map/seed) -> core771 own-frame treatment unchanged",
+ "inherits": "seal760/seal774 arm, k, held-out (every 8th opposite-half frame), deterministic algorithms; fit760 env unchanged",
+ "k": 8,
+ "seeds_run": [
+  0
+ ],
+ "seed_note": "seed 1 omitted for budget (brief step 4), fixed prospectively",
+ "arms_run": [
+  "TRUE"
+ ],
+ "arms_note": "no matched no-motion optimisation in the twin (brief step 4)",
+ "arm": {
+  "budget_s": 300.0,
+  "reserve_s": 30.0,
+  "U_worst_s": 6.43117312900722,
+  "S_worst_s": 0.005012799985706806,
+  "seed": 0,
+  "train_set": "strided TRAIN positions range(0,N_half,k) (update772 convention); N_half = strided count",
+  "continue_rule": "next update only if active + U_worst + S_worst + P_final + reserve <= 300",
+  "refit_rule": "S1: amplitudes refitted (full strided NNLS profile) when a complete strided pass finishes; if after that refit no further update fits, that refit is the final profile; otherwise final profile at the end",
+  "label_rule": "complete-pass arm if updates*4 >= N_k else sub-epoch development attempt",
+  "checkpoint": "atomic after every update (core771 Trainer.save), lost interval since last checkpoint charged 30 s",
+  "order": [
+   "nov25_A",
+   "nov25_B",
+   "dec8_A",
+   "dec8_B",
+   "nov18_A",
+   "nov18_B"
+  ],
+  "start": "outputs/<dive>/start763_<h>.npz (763 converted 743/745 sim map + k-strided start profile on synthetic frames)"
+ },
+ "P_final_rule": "P_final_s[h] = measured k-strided start profile pass_s + nnls_s on the synthetic half (as 760), written to outputs/<dive>/go763.json before arms",
+ "heldout": {
+  "metric": "cut = 1 - sum((Y-F)^2)/sum(Y^2), opposite half, frozen coefficients, every-th frame of full opposite half per ladder",
+  "resamples": 4000,
+  "block_s": 5.0,
+  "seed": 758,
+  "rows": [
+   "TRUE-start"
+  ],
+  "every": 8,
+  "ladder": "d (every 8th opposite-half frame)",
+  "note": "opposite-half synthetic frames; frozen coefficients; no nuisance refit"
+ },
+ "success": {
+  "sim_pass": ">=8/12 strict (lib744 10 mm/2 deg, active mask) pipes in BOTH halves of EVERY dive AND no strict-start pipe lost AND valid skin/readout diagnostics",
+  "chair_union": ">=8/12 strict pipes over the union of the six halves (reported, R7)",
+  "refines_in_simulation": "R7+S4: no starting strict pipe lost in ANY half AND >= half of the pooled S4 convertible pipes become strict",
+  "coverage_limited": "8/12 miss that still refines -> coverage-limited, not a method failure"
+ },
+ "decision": {
+  "sim_pass_real_miss": "select ONE diagnosed sim-to-real gap for a priced simulation with real transfer",
+  "sim_miss": "inspect failing primitive/loss/export component before another surfel recipe"
+ },
+ "disclosed": {
+  "starts_m": {
+   "nov25": 0.0488,
+   "dec8": 0.04,
+   "nov18": 0.04
+  },
+  "bearings": {
+   "nov25": -1.8,
+   "dec8": -2.0,
+   "nov18": -0.7
+  },
+  "note": "generator and fitter share 742 starts/bearings (743 rendered at them): no range-start mismatch in the twin"
+ },
+ "gpu_cap_s": 3600.0,
+ "cpu_cap_s": 7200.0,
+ "inputs": {
+  "configs/fit763_dec8.json": "bf9a435d7c266988890045ccc7ab4558ff9d99839d43841373a14c217b4ae441",
+  "configs/fit763_nov18.json": "c2795281cfedda792394b67dfc94e4fd783618d0d36e841c407b72b27aced50f",
+  "configs/fit763_nov25.json": "a75c29d694058a8863eaadfdb10fd01175a915a86de702de92ad8593bca9d9d2",
+  "outputs/start_dec8_A.npz": "232018e742fcd4986ef61dbde51575f62f2b1e0c64b6f1bfeba2229d5ccf6248",
+  "outputs/start_dec8_B.npz": "67e5a3549ea38cd26a9644c8ab48dd0c668e0d97398c28c8cdea3c945de512be",
+  "outputs/start_nov18_A.npz": "174e5872b8ac4963c29800855d29ff0d1d0873053486e90e8d1cc21322e8f7d4",
+  "outputs/start_nov18_B.npz": "31b5ded9761746ec6e4420f862ccfc37ebd7bad463dc91b384f8fcba4ef60c8d",
+  "outputs/start_nov25_A.npz": "ec94489065b4f3b69bc9e0371bb94f5c18d753ee4f48e9cc584d20f3ba6cad37",
+  "outputs/start_nov25_B.npz": "3fe3e2baf393fce8a9490300564841a1daf45a7253dbb61e425c361d2b0377fa",
+  "outputs/synth/dec8_A.npz": "4970fd2c721b83c5dd6108f35a00723bccda7db6c86f3bedd386905b63877b29",
+  "outputs/synth/dec8_B.npz": "cedab4977190e4807cf6e2f270e9bceabb88fdd138f7168dd2ed4535b1ffa164",
+  "outputs/synth/nov18_A.npz": "aec08e3f7a6a6bd93e7522207d555b4c3e57b33af614d9fcb8e04d2871e818b4",
+  "outputs/synth/nov18_B.npz": "3a6814c0d915a4214d67aa4be820aa8193cbde002144bcbc7604b003d99f1756",
+  "outputs/synth/nov25_A.npz": "0ac5996cd4c513383db8c79f1070a1b0932a05613ec4ac0f6c8b03606594b573",
+  "outputs/synth/nov25_B.npz": "f4ec3850e06eb8a0697f023b6ac9240943ddc810443bd23937c97b87f31db656",
+  "scripts/arm763.py": "647dfc78ff8344456588aa4331162673b68cf51cf190a13bb650c0054fce8c45",
+  "scripts/convert760.py": "da3b7fd5d8605cea7343003e282238115c9c42b389326ccb4c62bdcfed898db4",
+  "scripts/eval771.py": "8d9a97e9c23a35f6421454f45b88f88c252fb6f0f08a8380df75af06f1d18bb0",
+  "scripts/gen763.py": "251604fd1501274aee1f3408d67dbd5c4fa3f294ece0f216a76e2ec2240c06d4",
+  "scripts/predict763.py": "5d4e3f534360cb92ece944e38ce471064dbd01974ebca8aefd320c9a21b81acf",
+  "scripts/readout763.py": "06a7911cf72fcbffbfc2b3e23d9b50de67de3cf0ce203c5b8847ec0cc1d3360b",
+  "scripts/run772.py": "98b299e80cd201ceaea8bdd2fc3f685ca9f121a1e0e31b93392fbb8a59654ce1",
+  "scripts/s2_identity763.py": "6b3641e32b89c11e2f9cd42a727bf8f0a4317fbef2ba239b98f2484dd730b586",
+  "scripts/setup763.py": "4e21d162a21c375c8c04891f9b0ce883cc553d811efa9a8fb3a03f7e3622a13f",
+  "scripts/startprof763.py": "a975b0934ba7d9ee34a842b86593aef8aa78a6655937fb35db14dee7da340556",
+  "protocol": "96dc8e9be7492877083b67570944f3396eacedb5ea5972e8b0c2074291bb8321",
+  "review": "6ddeedb6f8aaf65d2deed8feebf14aa4466a617daace0160546af0028dd85047",
+  "seal760": "2b47a66b808f4bbdda0bcaec901dd6fc38f34ce18e16364e5de2063a0ca7fd15",
+  "seal774": "1a532937243e0263e9d53279632f9143b46300cb912ecf247e5458ef928de55a",
+  "fork_core771": "ed4cb7fc2411189144bd70b579d8ae949bbf082e4ab2eb663ce5005b91e41306"
+ }
+}

@@ -1,0 +1,245 @@
+{
+ "sources": {
+  "nov25": {
+   "experiments/743-which-rules-and-controls-the-simulated-true-cube-passes-on-each-dive/outputs/sim743_nov25_rawfits.json": "fd1a3e340855293c1655ad1c58da45f89219482425f40946fc1bfdc528be5b48",
+   "experiments/745-leg-axis-one-pipe-radius-behind-its-echoes-sim-frozen-then-nov18-and-merged-map/outputs/sim745_nov25.json": "18ce2658e3e10b874cd945fd1c722a092f5eea34b084b44daaaaa0456f2128fa",
+   "half_membership/nov25.json": "65ad775fad004b390c5f917fd26faf37e1ba4734773e2548cd51d0af93275cf1"
+  },
+  "dec8": {
+   "experiments/743-which-rules-and-controls-the-simulated-true-cube-passes-on-each-dive/outputs/sim743_dec8_rawfits.json": "a35ead9a15ca6b66e76a77ee220c403d6fbe892eb06427f776349ddd73ec1801",
+   "experiments/745-leg-axis-one-pipe-radius-behind-its-echoes-sim-frozen-then-nov18-and-merged-map/outputs/sim745_dec8.json": "d3feefffef500e1f3e7481df32db14268ffc6d36dcdd18afe8c385f9acfd168f",
+   "half_membership/dec8.json": "6cf9ca0251f3b580303a5c57517f1f28a6eb3ad84d9a29a1bb1d063d8c246bed"
+  },
+  "nov18": {
+   "experiments/743-which-rules-and-controls-the-simulated-true-cube-passes-on-each-dive/outputs/sim743_nov18_rawfits.json": "5243e98bbb93885fd8a55f737cd18d9544c905789a040798e25494cad7bde775",
+   "experiments/745-leg-axis-one-pipe-radius-behind-its-echoes-sim-frozen-then-nov18-and-merged-map/outputs/sim745_nov18.json": "12d2403e31a6bb29e2195304c392893fb2bcef24f13b56ee6e05c8e30184d16f",
+   "half_membership/nov18.json": "4bdaa3fed97a601366d882f1ee8bc1d70557fd4f439c27434a778bd95929762f"
+  }
+ },
+ "halves": {
+  "nov25_A": {
+   "frames": 1156,
+   "frames_k8": 145,
+   "segments": 31,
+   "levels": 30,
+   "uprights": 1,
+   "surfels": 10312,
+   "point_nuisances": 62,
+   "length_m": 12.42368870859421,
+   "real_start": {
+    "file": "experiments/758-real-nov25-free-surfel-fit-from-bound-half-seeds/outputs/start_A.npz",
+    "segments": 32,
+    "surfels": 10000,
+    "length_m": 12.022912870301566,
+    "frames": 1156,
+    "same_frames": true
+   }
+  },
+  "nov25_B": {
+   "frames": 1215,
+   "frames_k8": 152,
+   "segments": 20,
+   "levels": 20,
+   "uprights": 0,
+   "surfels": 5608,
+   "point_nuisances": 40,
+   "length_m": 6.720989132142028,
+   "real_start": {
+    "file": "experiments/758-real-nov25-free-surfel-fit-from-bound-half-seeds/outputs/start_B.npz",
+    "segments": 27,
+    "surfels": 6952,
+    "length_m": 8.255108358084048,
+    "frames": 1215,
+    "same_frames": true
+   }
+  },
+  "dec8_A": {
+   "frames": 295,
+   "frames_k8": 37,
+   "segments": 23,
+   "levels": 21,
+   "uprights": 2,
+   "surfels": 7224,
+   "point_nuisances": 46,
+   "length_m": 8.670430203294728,
+   "real_start": {
+    "file": "experiments/759-real-dec8-unchanged-free-surfel-fit/outputs/start_A.npz",
+    "segments": 32,
+    "surfels": 10392,
+    "length_m": 12.48623037345987,
+    "frames": 295,
+    "same_frames": true
+   }
+  },
+  "dec8_B": {
+   "frames": 361,
+   "frames_k8": 46,
+   "segments": 30,
+   "levels": 30,
+   "uprights": 0,
+   "surfels": 9248,
+   "point_nuisances": 60,
+   "length_m": 11.08603712427374,
+   "real_start": {
+    "file": "experiments/759-real-dec8-unchanged-free-surfel-fit/outputs/start_B.npz",
+    "segments": 33,
+    "surfels": 9960,
+    "length_m": 11.955906665963209,
+    "frames": 361,
+    "same_frames": true
+   }
+  },
+  "nov18_A": {
+   "frames": 498,
+   "frames_k8": 63,
+   "segments": 22,
+   "levels": 11,
+   "uprights": 11,
+   "surfels": 5568,
+   "point_nuisances": 44,
+   "length_m": 6.629100977817195,
+   "real_start": {
+    "file": "experiments/760-real-nov18-unchanged-free-surfel-fit/outputs/start_A.npz",
+    "segments": 27,
+    "surfels": 7656,
+    "length_m": 9.176174682461173,
+    "frames": 498,
+    "same_frames": true
+   }
+  },
+  "nov18_B": {
+   "frames": 481,
+   "frames_k8": 61,
+   "segments": 19,
+   "levels": 9,
+   "uprights": 10,
+   "surfels": 5664,
+   "point_nuisances": 38,
+   "length_m": 6.781837183319654,
+   "real_start": {
+    "file": "experiments/760-real-nov18-unchanged-free-surfel-fit/outputs/start_B.npz",
+    "segments": 24,
+    "surfels": 7808,
+    "length_m": 9.405307454264749,
+    "frames": 481,
+    "same_frames": true
+   }
+  }
+ },
+ "r8": {
+  "nov25_A": {
+   "n743": 31,
+   "n745": 31,
+   "levels": [
+    30,
+    30
+   ],
+   "uprights": [
+    1,
+    1
+   ],
+   "exact_equal": false,
+   "max_abs_endpoint_diff_m": 2.0988289977513785e-09,
+   "n_peaks": [
+    43492,
+    43492
+   ],
+   "used": "745 (R8: differ -> 745)"
+  },
+  "nov25_B": {
+   "n743": 20,
+   "n745": 20,
+   "levels": [
+    20,
+    20
+   ],
+   "uprights": [
+    0,
+    0
+   ],
+   "exact_equal": false,
+   "max_abs_endpoint_diff_m": 1.1490756679499725e-09,
+   "n_peaks": [
+    35320,
+    35320
+   ],
+   "used": "745 (R8: differ -> 745)"
+  },
+  "dec8_A": {
+   "n743": 23,
+   "n745": 23,
+   "levels": [
+    21,
+    21
+   ],
+   "uprights": [
+    2,
+    2
+   ],
+   "exact_equal": false,
+   "max_abs_endpoint_diff_m": 5.73172065365668e-11,
+   "n_peaks": [
+    12138,
+    12138
+   ],
+   "used": "745 (R8: differ -> 745)"
+  },
+  "dec8_B": {
+   "n743": 30,
+   "n745": 30,
+   "levels": [
+    30,
+    30
+   ],
+   "uprights": [
+    0,
+    0
+   ],
+   "exact_equal": false,
+   "max_abs_endpoint_diff_m": 3.3993809989141255e-09,
+   "n_peaks": [
+    15773,
+    15773
+   ],
+   "used": "745 (R8: differ -> 745)"
+  },
+  "nov18_A": {
+   "n743": 22,
+   "n745": 22,
+   "levels": [
+    11,
+    11
+   ],
+   "uprights": [
+    11,
+    11
+   ],
+   "exact_equal": false,
+   "max_abs_endpoint_diff_m": 3.997200168082138e-09,
+   "n_peaks": [
+    21228,
+    21228
+   ],
+   "used": "745 (R8: differ -> 745)"
+  },
+  "nov18_B": {
+   "n743": 19,
+   "n745": 19,
+   "levels": [
+    9,
+    9
+   ],
+   "uprights": [
+    10,
+    10
+   ],
+   "exact_equal": false,
+   "max_abs_endpoint_diff_m": 5.619816195734373e-09,
+   "n_peaks": [
+    21099,
+    21099
+   ],
+   "used": "745 (R8: differ -> 745)"
+  }
+ }
+}

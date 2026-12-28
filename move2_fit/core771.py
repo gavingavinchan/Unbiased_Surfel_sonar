@@ -108,7 +108,12 @@ class Half:
 
     def target(self, j=None, ts=None):
         ms = int(self.g['timestamps_ms'][j]) if ts is None else int(ts)
-        im = torch.from_numpy(np.asarray(Image.open(self.son / f'sonar_{ms}.png'))[..., 0].astype(np.float32)).to(DEV)
+        if self.C.get('synthetic'):   # 763 simulated twin: synthetic raw frame (float16) instead of the PNG; same treatment below
+            if not hasattr(self, '_syn'):
+                z = np.load(self.C['synthetic'][self.half]); self._syn = {int(m): i for i, m in enumerate(z['ms'])}; self._synimg = z['img']
+            im = torch.from_numpy(self._synimg[self._syn[ms]].astype(np.float32)).to(DEV)
+        else:
+            im = torch.from_numpy(np.asarray(Image.open(self.son / f'sonar_{ms}.png'))[..., 0].astype(np.float32)).to(DEV)
         t = (im - torch.quantile(im, .5, dim=1, keepdim=True)).clamp_min(0).double()
         return blur3(t) / 255.
 
