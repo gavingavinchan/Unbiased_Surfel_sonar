@@ -1,4 +1,4 @@
-"""Opaque cell-average visibility, revision 371: filtered homogeneous predicates.
+"""Opaque cell-average visibility, revision 371 rule; 768 exact batched broad phase.
 
 The stored decoded geometry is the material definition. Floating evaluation errors
 trigger exact rational predicates, never a physical coincidence tolerance. See
@@ -51,16 +51,119 @@ def representation_coincidence(c, n_unit, half, delta_c, eps_dir, i):
     return same, bound
 
 
-def ray_depth_visibility(centres, tangent_u, tangent_v, scales, reflectance, representation_error=None, out_dtype=None):
-    """16x16 midpoint mean. Exact predicates on ambiguous float64 evaluations.
+def _rechunk(gen, size):
+    for ps, pj in gen:
+        for a in range(0, len(ps), size):
+            yield ps[a:a+size], pj[a:a+size]
 
-    No scene identities or parent-plane labels. Each stored c/u/v/halfwidth is an
-    exact binary number; cross(u,v) defines its plane without normalizing/dividing.
-    Local tangent support is [-h0,h0) x [-h1,h1), with no support inflation.
+
+def _cone_bounds(c, u, v, half):
+    """Enclosing-sphere cone of each stored rectangle, as in 765 (exact support)."""
+    cn = c.norm(dim=-1)
+    radius = half[:,0]*u.norm(dim=-1) + half[:,1]*v.norm(dim=-1)
+    cone = torch.asin((radius/cn.clamp_min(1e-300)).clamp(max=1))
+    directions = c/cn[:,None].clamp_min(1e-300)
+    glob = (cn <= radius) | ~torch.isfinite(cn) | ~torch.isfinite(radius) | ~torch.isfinite(cone) | ~torch.isfinite(directions).all(-1)
+    return directions, cone, glob
+
+
+def _sample_candidates(points, source, directions, cone, glob, rho, cell_rad, pad=1e-6):
+    """768 exact angular broad phase. Returns candidate (sample, blocker) pairs.
+
+    A blocker j can cover sample p only if the ray through p meets rectangle j at
+    q=(A/B)p with A/B>0, so dir(p)=dir(q) lies inside j's enclosing cone whenever
+    j's sphere excludes the origin. Cells only FILTER: a blocker is listed in a
+    cell when angle(cell centre, c_j) <= cone_j + cell radius (+pad), cell radius
+    bounded by (d_az+d_el)/2 >= true angular radius; then every retained pair is
+    re-tested against the sample's own direction (+pad) and passed to the
+    unchanged predicates. Spheres containing the origin, nonfinite bounds and
+    zero-length sample directions are candidates for every sample. Blockers with
+    rho<=0 can never cover (cover requires rho_j>0) and are dropped; the source
+    itself is always appended.
+    """
+    dev = points.device; P = len(points)
+    pn = points.norm(dim=-1)
+    pdir = points/pn[:,None].clamp_min(1e-300)
+    pglob = ~(pn > 0) | ~torch.isfinite(pdir).all(-1)
+    # Local spherical frame with its poles orthogonal to the mean direction.
+    m = directions[~glob].mean(0) if bool((~glob).any()) else torch.tensor([1.,0.,0.],device=dev,dtype=torch.float64)
+    m = m/m.norm().clamp_min(1e-300)
+    if not bool(torch.isfinite(m).all()) or float(m.norm()) < .5:
+        m = torch.tensor([1.,0.,0.],device=dev,dtype=torch.float64)
+    a = torch.tensor([0.,0.,1.],device=dev,dtype=torch.float64)
+    if abs(float(m@a)) > .9: a = torch.tensor([0.,1.,0.],device=dev,dtype=torch.float64)
+    e1 = torch.linalg.cross(a, m); e1 = e1/e1.norm(); e2 = torch.linalg.cross(m, e1)
+    def azel(d):
+        return torch.atan2(d@e1, d@m), torch.asin((d@e2).clamp(-1,1))
+    paz, pel = azel(pdir)
+    ok = ~pglob
+    naz = max(1, int(math.ceil(2*math.pi/cell_rad))); nel = max(1, int(math.ceil(math.pi/cell_rad)))
+    daz = 2*math.pi/naz; delv = math.pi/nel
+    ia = ((paz+math.pi)/daz).floor().clamp(0,naz-1).long(); ie = ((pel+math.pi/2)/delv).floor().clamp(0,nel-1).long()
+    cell = ia*nel+ie
+    occ, inv = torch.unique(cell[ok], return_inverse=True)
+    # Cell centres and conservative angular radius bound.
+    caz = (occ//nel).double()*daz - math.pi + daz/2; cel = (occ%nel).double()*delv - math.pi/2 + delv/2
+    ccen = (torch.cos(cel)[:,None]*(torch.cos(caz)[:,None]*m + torch.sin(caz)[:,None]*e1) + torch.sin(cel)[:,None]*e2)
+    crad = (daz+delv)/2
+    live = (rho > 0)
+    loc = torch.nonzero(live & ~glob).flatten()
+    gl = torch.nonzero(live & glob).flatten()
+    # Cell -> blocker incidence, chunked over blockers.
+    rows=[]; cols=[]
+    thr = torch.cos((cone[loc]+crad+pad).clamp(max=math.pi)) - pad
+    full = (cone[loc]+crad+pad) >= math.pi
+    for s0 in range(0, len(loc), 4096):
+        d = ccen @ directions[loc[s0:s0+4096]].T
+        hit = (d >= thr[None,s0:s0+4096]) | full[None,s0:s0+4096]
+        r, cidx = torch.nonzero(hit, as_tuple=True); rows.append(r); cols.append(loc[s0+cidx])
+    rows = torch.cat(rows) if rows else torch.zeros(0,dtype=torch.long,device=dev)
+    cols = torch.cat(cols) if cols else torch.zeros(0,dtype=torch.long,device=dev)
+    order = torch.argsort(rows, stable=True); rows=rows[order]; cols=cols[order]
+    cnt = torch.bincount(rows, minlength=len(occ)); ptr = torch.zeros(len(occ)+1,dtype=torch.long,device=dev); ptr[1:] = cnt.cumsum(0)
+    stats = dict(cells=int(len(occ)), cell_rad=float(cell_rad), global_blockers=int(len(gl)), global_samples=int(pglob.sum()))
+    inv_full = torch.full((P,), -1, dtype=torch.long, device=dev); inv_full[ok] = inv
+    lj = torch.nonzero(live & ~glob).flatten()
+    NB = int(len(directions))+1
+    def chunks(sample_chunk):
+        for s0 in range(0, P, sample_chunk):
+            sl = torch.arange(s0, min(P, s0+sample_chunk), device=dev)
+            okc = ok[sl]; so = sl[okc]; ic = inv_full[so]
+            per = cnt[ic]
+            ps = so.repeat_interleave(per)
+            base = ptr[ic].repeat_interleave(per)
+            off = torch.arange(len(ps),device=dev) - (per.cumsum(0)-per).repeat_interleave(per)
+            pj = cols[base+off]
+            keep = (pdir[ps]*directions[pj]).sum(-1) >= torch.cos((cone[pj]+pad).clamp(max=math.pi)) - pad
+            keep |= (cone[pj]+pad) >= math.pi
+            ps = ps[keep]; pj = pj[keep]
+            es=[ps]; ej=[pj]
+            if len(gl):
+                es.append(sl.repeat_interleave(len(gl))); ej.append(gl.repeat(len(sl)))
+            bad = sl[~okc]
+            if len(bad):
+                es.append(bad.repeat_interleave(len(lj))); ej.append(lj.repeat(len(bad)))
+            es.append(sl); ej.append(source[sl])
+            key = torch.unique(torch.cat(es)*NB+torch.cat(ej))
+            yield key//NB, key%NB
+    return chunks, stats
+
+
+def ray_depth_visibility(centres, tangent_u, tangent_v, scales, reflectance, representation_error=None, out_dtype=None,
+                         return_decisions=False, cell_deg=0.5, pair_chunk=1_500_000, sample_chunk=65536, full_diagnostics=None):
+    """768 exact broad-phase evaluation of the frozen 371/409 rule.
+
+    Same quadrature, support, float64 filters, exact rational fallback, source
+    override and representation coincidence as ray_depth_serial_765.py; only the
+    set of (sample, blocker) pairs evaluated is reduced by an exact conservative
+    angular test, and pairs are evaluated in large batches instead of per source.
+    Decisions are path-independent because every floating classification is
+    either outside its proven error envelope or re-decided exactly.
     """
     dtype = centres.dtype if out_dtype is None else out_dtype
     c, u, v, s, rho = [a.detach().to(torch.float64) for a in
                        (centres, tangent_u, tangent_v, scales, reflectance)]
+    rho = rho.reshape(-1)
     n = torch.linalg.cross(u, v, dim=-1)
     half = math.sqrt(2*math.pi)*s/2
     count = len(c)
@@ -68,9 +171,6 @@ def ray_depth_visibility(centres, tangent_u, tangent_v, scales, reflectance, rep
         return centres.new_zeros(0), {'samples': 0, 'invalid_source_samples': 0}
     if not bool(torch.isfinite(torch.cat((c,u,v,s),dim=-1)).all()) or bool((s<=0).any()):
         raise ValueError('ray_depth_layers requires finite positive-scale geometry')
-    # Product-sum envelopes: |cross(u,v)| <= nab. p's envelope includes
-    # source point construction. gamma_128 bounds the longest scalar expression
-    # (<= 64 rounded operations plus envelope evaluation); no division by n.ray.
     eps = torch.finfo(torch.float64).eps
     gamma = 128*eps/(1-128*eps)
     nab = torch.stack((u[:,1].abs()*v[:,2].abs()+u[:,2].abs()*v[:,1].abs(),
@@ -85,14 +185,11 @@ def ray_depth_visibility(centres, tangent_u, tangent_v, scales, reflectance, rep
     source = torch.arange(count,device=c.device).repeat_interleave(256)
     aa = (n*c).sum(-1)
     aenv = (nab*c.abs()).sum(-1)
-    # Lazily transferred exact inputs. CPU fallback is bounded by one render;
-    # it does not retain a CUDA allocation or detach any emission parameter path.
     exact = {}; coplanar = {}; exact_calls=0; coplanar_calls=0
     n_unit = n/n.norm(dim=-1,keepdim=True).clamp_min(1e-300)
     rep = None
     if representation_error is not None:
         rep = [torch.as_tensor(a,device=c.device,dtype=torch.float64).reshape(-1) for a in representation_error]
-    rep_pairs=0; rep_inexact_pairs=0; max_rep_bound=0.; min_rep_gap=math.inf
     def cell(i):
         if i not in exact:
             cv,uv,vv,hv=[tuple(F(float(x)) for x in a[i].cpu().tolist()) for a in (c,u,v,half)]
@@ -117,102 +214,108 @@ def ray_depth_visibility(centres, tangent_u, tangent_v, scales, reflectance, rep
         q=tuple(A*p[l]/B-cj[l] for l in range(3))
         hit=(-hj[0]<=_dot(q,uj)<hj[0] and -hj[1]<=_dot(q,vj)<hj[1])
         return hit,hit and A==B,hit and (B-A)*B>0
-    # Exact-support broad phase only; no quadrature, predicate, or acoustic change.
-    # Every rectangle point lies inside centre +/- h0*u +/- h1*v, hence inside
-    # radius h0*|u|+h1*|v|. Cone half angle is asin(radius/|centre|).
-    cn = c.norm(dim=-1)
-    radius = half[:,0]*u.norm(dim=-1) + half[:,1]*v.norm(dim=-1)
-    cone = torch.asin((radius/cn.clamp_min(1e-300)).clamp(max=1))
-    directions = c/cn[:,None].clamp_min(1e-300)
-    weights = torch.zeros(len(points),device=c.device,dtype=torch.float64)
-    invalid=0; hidden_count=0; tie_count=0; max_filter=0.
-    for start in range(0,len(points),256):
-        p=points[start:start+256]; pe=penv[start:start+256]; src=source[start:start+256]
-        i0=int(src[0])
-        dots=directions@directions[i0]
-        angular=cone+cone[i0]
-        keep=(dots >= torch.cos(angular.clamp(max=math.pi))-1e-6) | (cn<=radius) | (cn[i0]<=radius[i0])
-        keep = keep | (~torch.isfinite(dots)) | (~torch.isfinite(angular)) | (~torch.isfinite(cn)) | (~torch.isfinite(radius))
-        if not bool(torch.isfinite(cn[i0]) & torch.isfinite(radius[i0])):
-            keep = torch.ones_like(keep)
-        keep[i0]=True
-        js_keep=torch.nonzero(keep).flatten()
-        local_src=int(torch.nonzero(js_keep==i0)[0])
-        cj,uj,vj,nj,hj,nabj,aj,aej,rhoj=[x[js_keep] for x in (c,u,v,n,half,nab,aa,aenv,rho)]
-        B=p@nj.T; be=pe@nabj.T
-        D=(p[:,None,:]-cj[None,:,:])
-        # Direct residual avoids subtracting two almost equal plane offsets.
-        nearval=(D*nj[None,:,:]).sum(-1)
-        de=gamma*(be+aej[None,:])
-        sg=torch.where(B>=0,1.,-1.)
-        A=aj[None,:].expand_as(B); ae=aej[None,:].expand_as(B)
-        # Q = A (p-c) - (B-A)c, divided by B. Tangent coordinates
-        # are tested after multiplying by positive |B|, avoiding grazing division.
-        qnum=A[:,:,None]*D-nearval[:,:,None]*cj[None,:,:]
-        U=(qnum*uj[None,:,:]).sum(-1)*sg
-        V=(qnum*vj[None,:,:]).sum(-1)*sg
-        HB=hj[None,:,:]*B.abs()[:,:,None]
-        ue=gamma*(ae*(pe@uj.abs().T)+(be+2*ae)*(cj.abs()*uj.abs()).sum(-1)[None,:]+hj[None,:,0]*be)
-        ve=gamma*(ae*(pe@vj.abs().T)+(be+2*ae)*(cj.abs()*vj.abs()).sum(-1)[None,:]+hj[None,:,1]*be)
-        pos=A*sg; dep=nearval*sg
-        cover=(B!=0)&(pos>0)&(U>=-HB[:,:,0])&(U<HB[:,:,0])&(V>=-HB[:,:,1])&(V<HB[:,:,1])&(rhoj[None,:]>0)
-        # If any necessary inequality is certainly false, no exact work needed.
-        possible=(pos>=-gamma*ae)&(U+HB[:,:,0]>=-ue)&(HB[:,:,0]-U>=-ue)&(V+HB[:,:,1]>=-ve)&(HB[:,:,1]-V>=-ve)&(rhoj[None,:]>0)
-        uncertain_support=possible & ((B.abs()<=gamma*be)|(pos.abs()<=gamma*ae)|((U+HB[:,:,0]).abs()<=ue)|((HB[:,:,0]-U).abs()<=ue)|((V+HB[:,:,1]).abs()<=ve)|((HB[:,:,1]-V).abs()<=ve))
-        near=cover&(dep>de); tie=torch.zeros_like(cover)
-        ambiguous_depth=cover & (dep.abs()<=de)
-        # Source identity only supplies its own constructed sample, not a semantic
-        # equivalence class; all other candidates are tested geometrically.
-        row=torch.arange(len(p),device=c.device)
-        uncertain_support[row,local_src]=False; ambiguous_depth[row,local_src]=False
-        coinc=None
+    directions, cone, glob = _cone_bounds(c, u, v, half)
+    chunks, bstats = _sample_candidates(points, source, directions, cone, glob, rho, math.radians(cell_deg))
+    n_pairs = 0
+    if rep is not None:
+        hn = half.norm(dim=-1); cabs = c.abs().sum(-1)
+    NP = len(points)
+    mult = torch.zeros(NP, device=c.device, dtype=torch.long)
+    hidden = torch.zeros(NP, device=c.device, dtype=torch.bool)
+    max_filter = 0.
+    for sI, jI in _rechunk(chunks(sample_chunk), pair_chunk):
+        n_pairs += len(sI); iI = source[sI]
+        p = points[sI]; pe = penv[sI]
+        cj,uj,vj,nj,hj,nabj,aj,aej,rhoj = [x[jI] for x in (c,u,v,n,half,nab,aa,aenv,rho)]
+        B = (p*nj).sum(-1); be = (pe*nabj).sum(-1)
+        D = p-cj
+        nearval = (D*nj).sum(-1)
+        de = gamma*(be+aej)
+        sg = torch.where(B>=0,1.,-1.)
+        A = aj; ae = aej
+        qnum = A[:,None]*D-nearval[:,None]*cj
+        U = (qnum*uj).sum(-1)*sg
+        V = (qnum*vj).sum(-1)*sg
+        HB = hj*B.abs()[:,None]
+        ue = gamma*(ae*(pe*uj.abs()).sum(-1)+(be+2*ae)*(cj.abs()*uj.abs()).sum(-1)+hj[:,0]*be)
+        ve = gamma*(ae*(pe*vj.abs()).sum(-1)+(be+2*ae)*(cj.abs()*vj.abs()).sum(-1)+hj[:,1]*be)
+        pos = A*sg; dep = nearval*sg
+        cover = (B!=0)&(pos>0)&(U>=-HB[:,0])&(U<HB[:,0])&(V>=-HB[:,1])&(V<HB[:,1])&(rhoj>0)
+        possible = (pos>=-gamma*ae)&(U+HB[:,0]>=-ue)&(HB[:,0]-U>=-ue)&(V+HB[:,1]>=-ve)&(HB[:,1]-V>=-ve)&(rhoj>0)
+        uncertain_support = possible & ((B.abs()<=gamma*be)|(pos.abs()<=gamma*ae)|((U+HB[:,0]).abs()<=ue)|((HB[:,0]-U).abs()<=ue)|((V+HB[:,1]).abs()<=ve)|((HB[:,1]-V).abs()<=ve))
+        near = cover&(dep>de); tie = torch.zeros_like(cover)
+        ambiguous_depth = cover&(dep.abs()<=de)
+        selfp = (jI==iI)
+        uncertain_support &= ~selfp; ambiguous_depth &= ~selfp
         if rep is not None:
-            i0=int(src[0]); assert bool((src==i0).all())
-            same,bnd=representation_coincidence(c,n_unit,half,rep[0],rep[1],i0)
-            same[i0]=False
-            coinc=same[js_keep][None,:].expand_as(cover)
-            if bool(same.any()):
-                js=torch.nonzero(same).flatten()
-                rep_pairs+=int(js.numel())
-                offs=(n_unit[js]*(c[js]-c[i0])).sum(-1).abs()
-                rep_inexact_pairs+=int((offs>0).sum())
-                max_rep_bound=max(max_rep_bound,float(bnd[js].max()))
-            nots=~same; nots[i0]=False
-            if bool(nots.any()):
-                # smallest separation ordered by exact predicates among parallel pairs
-                par=torch.linalg.cross(n_unit,n_unit[i0].expand_as(n_unit),dim=-1).norm(dim=-1)<=1e-12
-                cand=nots&par
-                if bool(cand.any()):
-                    g=(n_unit[cand]*(c[cand]-c[i0])).sum(-1).abs()
-                    g=g[g>0]
-                    if g.numel():min_rep_gap=min(min_rep_gap,float(g.min()))
-            # Coincident stored surfaces never occlude each other: covered samples tie.
-            tie=cover&coinc; near=near&~coinc; ambiguous_depth=ambiguous_depth&~coinc
-            for rr,jj in torch.nonzero(uncertain_support&coinc,as_tuple=False).cpu().tolist():
-                h,_,_=exact_hit(int(src[rr]),int(js_keep[jj]),(start+rr)%256); cover[rr,jj]=h; tie[rr,jj]=h
-            uncertain_support=uncertain_support&~coinc
-        for rr,jj in torch.nonzero(uncertain_support|ambiguous_depth,as_tuple=False).cpu().tolist():
-            i=int(src[rr]); k=(start+rr)%256
-            if not bool(uncertain_support[rr,jj]) and same_plane(i,int(js_keep[jj])):
-                tie[rr,jj]=True; near[rr,jj]=False
+            ci = c[iI]; d = cj-ci; ni = n_unit[iI]; nuj = n_unit[jI]
+            epsd = rep[1][jI]+rep[1][iI]
+            par = torch.linalg.cross(nuj, ni, dim=-1).norm(dim=-1)
+            lever = d.norm(dim=-1)+torch.maximum(hn[jI], hn[iI])
+            bound = rep[0][jI]+rep[0][iI]+epsd*lever
+            bound = bound*(1+1e-9)+64*eps*(cabs[jI]+cabs[iI])
+            off_on_j = (nuj*d).sum(-1).abs(); off_on_i = (ni*d).sum(-1).abs()
+            coinc = (par<=epsd*(1+1e-9)+1e-15)&(off_on_j<=bound)&(off_on_i<=bound)&~selfp
+            tie = cover&coinc; near = near&~coinc; ambiguous_depth = ambiguous_depth&~coinc
+            for rr in torch.nonzero(uncertain_support&coinc).flatten().cpu().tolist():
+                h,_,_ = exact_hit(int(iI[rr]),int(jI[rr]),int(sI[rr])%256); cover[rr]=h; tie[rr]=h
+            uncertain_support = uncertain_support&~coinc
+        for rr in torch.nonzero(uncertain_support|ambiguous_depth).flatten().cpu().tolist():
+            i = int(iI[rr]); jj = int(jI[rr]); k = int(sI[rr])%256
+            if not bool(uncertain_support[rr]) and same_plane(i,jj):
+                tie[rr]=True; near[rr]=False
             else:
-                h,t,ne=exact_hit(i,int(js_keep[jj]),k);cover[rr,jj]=h;tie[rr,jj]=t;near[rr,jj]=ne
-        cover[row,local_src]=rho[src]>0; tie[row,local_src]=rho[src]>0; near[row,local_src]=False
-        # A source plane through the sonar has no positive-area ray-plane model.
-        bad=(aa[src].abs()<=gamma*aenv[src])
-        for rr in torch.nonzero(bad,as_tuple=False).flatten().cpu().tolist():
-            ci,_,_,_,ni=cell(int(src[rr]));bad[rr]=_dot(ni,ci)==0
-        mult=tie.sum(-1); hidden=near.any(-1);ok=(mult>0)&~bad
-        invalid+=int((~ok&(rho[src]>0)).sum());hidden_count+=int((hidden&(rho[src]>0)).sum())
-        tie_count+=int(((mult>1)&~hidden&(rho[src]>0)).sum())
-        weights[start:start+len(p)]=torch.where(ok&~hidden,1/mult.clamp_min(1).double(),0.)
-        max_filter=max(max_filter,float(de.max()))
-    fraction=weights.reshape(count,256).mean(-1).to(dtype)
-    return fraction,dict(samples=len(points),invalid_source_samples=invalid,hidden_source_samples=hidden_count,
+                h,t,ne = exact_hit(i,jj,k); cover[rr]=h; tie[rr]=t; near[rr]=ne
+        srho = rho[iI]>0
+        cover = torch.where(selfp, srho, cover); tie = torch.where(selfp, srho, tie); near = near&~selfp
+        mult.index_add_(0, sI, tie.long())
+        hidden.index_fill_(0, sI[near], True)
+        if len(de): max_filter = max(max_filter, float(de.max()))
+    src = source
+    bad = (aa[src].abs()<=gamma*aenv[src])
+    for rr in torch.nonzero(bad,as_tuple=False).flatten().cpu().tolist():
+        ci,_,_,_,ni = cell(int(src[rr])); bad[rr] = _dot(ni,ci)==0
+    srcrho = rho[src]>0
+    ok = (mult>0)&~bad
+    weights = torch.where(ok&~hidden, 1/mult.clamp_min(1).double(), 0.)
+    invalid = int((~ok&srcrho).sum()); hidden_count = int((hidden&srcrho).sum())
+    tie_count = int(((mult>1)&~hidden&srcrho).sum())
+    fraction = weights.reshape(count,256).mean(-1).to(dtype)
+    info = dict(samples=len(points),invalid_source_samples=invalid,hidden_source_samples=hidden_count,
         coincident_front_samples=tie_count,eta_m=0.,max_source_depth_tolerance_m=0.,
         max_residual_filter_m=max_filter,exact_point_predicates=exact_calls,exact_plane_pairs=coplanar_calls,
         support='half_open_opaque_area_equivalent_rectangle',quadrature='16x16_midpoint',
         numerical_rule='filtered_homogeneous_exact_371' if rep is None else 'filtered_homogeneous_exact_371+representation_coincidence_409',
-        representation_coincident_pairs=rep_pairs,representation_inexact_coincident_pairs=rep_inexact_pairs,
-        max_representation_bound_m=max_rep_bound,min_ordered_parallel_gap_m=(None if min_rep_gap==math.inf else min_rep_gap),visibility_boundary_gradient=False,
-        ancillary_alpha_depth_available=False,training_validity=False)
+        visibility_boundary_gradient=False, ancillary_alpha_depth_available=False,training_validity=False,
+        broad_phase='768_exact_angular_cells', candidate_pairs=int(n_pairs), path_dependent_fields=['max_residual_filter_m','exact_point_predicates','exact_plane_pairs','candidate_pairs'], **bstats)
+    if rep is None:
+        info.update(representation_coincident_pairs=0,representation_inexact_coincident_pairs=0,max_representation_bound_m=0.,min_ordered_parallel_gap_m=None)
+    elif full_diagnostics or (full_diagnostics is None and count <= 2048):
+        info.update(_representation_stats(c, n_unit, half, rep))
+    else:
+        info.update(representation_statistics='skipped above 2048 patches (diagnostic only, O(N) per-source loop; full_diagnostics=True reproduces serial values)')
+    if return_decisions:
+        info['decisions'] = dict(hidden=hidden, multiplicity=mult, ok=ok, bad=bad)
+    return fraction, info
+
+
+@torch.no_grad()
+def _representation_stats(c, n_unit, half, rep, chunk=64):
+    """All-pairs diagnostics identical to the serial per-source statistics."""
+    rep_pairs=0; rep_inexact=0; max_bound=0.; min_gap=math.inf
+    for i0 in range(len(c)):
+        same,bnd = representation_coincidence(c,n_unit,half,rep[0],rep[1],i0)
+        same[i0]=False
+        if bool(same.any()):
+            js=torch.nonzero(same).flatten(); rep_pairs+=int(js.numel())
+            offs=(n_unit[js]*(c[js]-c[i0])).sum(-1).abs(); rep_inexact+=int((offs>0).sum())
+            max_bound=max(max_bound,float(bnd[js].max()))
+        nots=~same; nots[i0]=False
+        if bool(nots.any()):
+            par=torch.linalg.cross(n_unit,n_unit[i0].expand_as(n_unit),dim=-1).norm(dim=-1)<=1e-12
+            cand=nots&par
+            if bool(cand.any()):
+                g=(n_unit[cand]*(c[cand]-c[i0])).sum(-1).abs(); g=g[g>0]
+                if g.numel(): min_gap=min(min_gap,float(g.min()))
+    return dict(representation_coincident_pairs=rep_pairs,representation_inexact_coincident_pairs=rep_inexact,
+        max_representation_bound_m=max_bound,min_ordered_parallel_gap_m=(None if min_gap==math.inf else min_gap))
