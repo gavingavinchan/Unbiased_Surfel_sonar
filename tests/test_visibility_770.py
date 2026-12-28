@@ -35,6 +35,21 @@ def test_kernel_selection_cpu_falls_back_and_rejects_unknown():
 def test_deposition_checkpoint_matches_plain_cpu():
     os.environ.update(SONAR_DEPOSITION_CONTRACT='intrinsic_screen_mass_c1_456_v1', SONAR_RASTER_FOOTPRINT_NORM='mass',
                       SONAR_USE_CUDA_RASTERIZER='0')
+    # CPU CI has no compiled CUDA extensions; the pure-Torch matched deposition never calls them.
+    import types
+    def missing(name):
+        try:
+            return importlib.util.find_spec(name) is None
+        except ModuleNotFoundError:
+            return True
+    if missing('diff_surfel_rasterization'):
+        stub = types.ModuleType('diff_surfel_rasterization')
+        stub.GaussianRasterizationSettings = stub.GaussianRasterizer = object
+        sys.modules['diff_surfel_rasterization'] = stub
+    if missing('simple_knn') or missing('simple_knn._C'):
+        pkg = types.ModuleType('simple_knn'); ext = types.ModuleType('simple_knn._C')
+        ext.distCUDA2 = None; pkg._C = ext
+        sys.modules['simple_knn'] = pkg; sys.modules['simple_knn._C'] = ext
     import gaussian_renderer as GR
     gen = torch.Generator().manual_seed(1)
     n = 40
