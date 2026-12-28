@@ -1,0 +1,90 @@
+{
+ "brief": "775",
+ "written_before_any_arm": true,
+ "k": 8,
+ "seed": 0,
+ "arm": {
+  "budget_s": 300.0,
+  "reserve_s": 30.0,
+  "U_worst_s": 6.43117312900722,
+  "S_worst_s": 0.005012799985706806,
+  "continue_rule": "next update only if active + U_worst + S_worst + P_final + reserve <= 300",
+  "refit_rule": "S1: amplitudes refitted (full strided NNLS profile) when a complete strided pass finishes; if after that refit no further update fits, that refit is the final profile; otherwise final profile at the end",
+  "label_rule": "complete-pass arm if updates*4 >= N_k else sub-epoch development attempt",
+  "checkpoint": "atomic after every update (core771 Trainer.save), lost interval since last checkpoint charged 30 s",
+  "P_final_rule": "P_final = pass_s + nnls_s of that arm's own start profile (build775.json)"
+ },
+ "arms": {
+  "MS": "matched noisy frames, 763 mapper start (six halves)",
+  "MT": "matched noisy frames, truth start (nov18 B, nov25 B)",
+  "XT": "763 743-law synthetic frames, truth start (nov18 B, nov25 B)",
+  "XS": "763 TRUE arms, reused byte-for-byte, not rerun"
+ },
+ "order": [
+  "nov18_B_MS",
+  "nov18_B_MT",
+  "nov18_B_XT",
+  "nov25_B_MS",
+  "nov25_B_MT",
+  "nov25_B_XT",
+  "dec8_A_MS",
+  "dec8_B_MS",
+  "nov18_A_MS",
+  "nov25_A_MS"
+ ],
+ "pre_labelled_sub_epoch": [
+  "nov25_A_MS (763 XS was 0.97 pass)"
+ ],
+ "shrink_ladder": [
+  "drop nov25_B_XT",
+  "then drop nov25_A_MS",
+  "never drop dec8/nov18 MS or nov18_B MT/XT"
+ ],
+ "matched_frames": {
+  "definition": "M = blur3(a_n*narrow + a_f*faint + sum a_k*point_k) of the 763 truth map (763 convert of the 12 true axes) with the 763-profiled coefficients re-profiled on 763 frames (loss verified to 1e-6) + treat(same-dive raw empty-water grey Nr, lib742 noise_images column map, seed 742), treat = core771 own treatment; supplied via optional config key treated_target",
+  "G1": "noiseless truth TRAIN loss <= 1e-4 x 763 truth loss",
+  "G2": "noisy: truth start loss < mapper start loss",
+  "G1_fallback": "if G1 fails only through the 1e-3 point-amplitude penalty, endpoint-point amplitudes are zeroed in construction (observed on nov18 A and B before sealing; original losses kept in build775.json)"
+ },
+ "readouts": "763 eval771.evaluate unchanged (strict lib744 10mm/2deg + 30-mm sets, starting strict lost, S4 convertible made strict, displacement, overlap components, skin distance, area<=30mm, clamps, final TRAIN loss vs truth loss on the same frames); truth starts: strict kept of 12, per-pipe sideways/height offsets",
+ "decision": {
+  "L": "every MS half loses no starting strict pipe AND pooled S4 convertible made strict >= half of pooled convertible (763 R7) AND both MT arms keep 12/12 strict -> law/representation mismatch; next: one sealed law/representation change (2 Jan report, 776 census)",
+  "H": "every MS half loses no starting strict pipe but pooled refinement fraction < 1/2, AND both MT arms keep 12/12 -> exact law holds geometry, 300-s optimizer does not refine; law change first, optimizer budget second limit",
+  "F": "any MS half loses a starting strict pipe OR either MT arm loses a strict pipe -> free surfels fail under their own law; no further free-surfel real fit; choose constrained representation vs optimizer change by step rule",
+  "precedence": "F is checked first; dropped arms (shrink ladder) are reported as missing, and a branch requiring them is reported as conditional on the arms run",
+  "XT": "informative only"
+ },
+ "step_rule": {
+  "readout": "per update: surfel xyz-gradient-norm deciles, median displacement per decile, fraction of lowest-decile surfels moving >= 1 mm",
+  "operationalisation": "over all updates of both MT arms pooled: \"most drift from lowest-decile surfels moving full steps\" := median over updates of frac_low_decile_ge1mm > 0.5 AND median over updates of (lowest-decile median step / top-decile median step) >= 0.5 (steps nearly gradient-independent). True -> optimizer change named; else constrained representation named. Used only under branch F."
+ },
+ "gpu_cap_s": 4500.0,
+ "cpu_cap_s": 7200.0,
+ "inputs": {
+  "seal763": "fb0c842de9c68ea91a60ed4c3f2a6c2c8bfaa5a9106595d8a71398db2d778df4",
+  "core771_775": "e081485ad59f10f4c206d9edb599566d76ddbb0e5047b728bed76a1edb0eacf5",
+  "core771_763": "ed4cb7fc2411189144bd70b579d8ae949bbf082e4ab2eb663ce5005b91e41306",
+  "protocol": "96dc8e9be7492877083b67570944f3396eacedb5ea5972e8b0c2074291bb8321",
+  "scripts/arm775.py": "05c65f939e593251851bd864b47911ee9fd0736401eec518c013222a3e07f28c",
+  "scripts/build775.py": "b1af71d860f7887a8631a67506f08bf34c9fb1769c97475e7464bf9afc2256fa",
+  "scripts/noise775.py": "9f0729743cd599a11f18f6446d219763e8be2c7e799ca2dc2e065ee44f026f8b",
+  "scripts/mkcfg775.py": "642e1d40d65e402c50d51169a10d657eab6feb50332dfbe783c853b305afe81a",
+  "scripts/run772.py": "98b299e80cd201ceaea8bdd2fc3f685ca9f121a1e0e31b93392fbb8a59654ce1",
+  "scripts/eval771.py": "8d9a97e9c23a35f6421454f45b88f88c252fb6f0f08a8380df75af06f1d18bb0",
+  "scripts/convert760.py": "da3b7fd5d8605cea7343003e282238115c9c42b389326ccb4c62bdcfed898db4",
+  "scripts/regress775.py": "6323ee9d399d6de0e747beda541638dfc721f5e009319c446f15146e891409a6",
+  "scripts/chain775.sh": "2e86bf67ce7d5a4863b2af39211bc0357d5b51742c53671f0801e45f62514d0b",
+  "configs/fit775_dec8_G1.json": "94790380ce1c55cfdf45058acb4f02b0bddf00fa4003ecaacb7e47272f78acaf",
+  "configs/fit775_dec8_M_map.json": "c77ab64bb21065cc58096e813253878a7d0852dea74f730b5ef5ef39cbccee6e",
+  "configs/fit775_dec8_M_truth.json": "f4d11464a5c9a2124f9f76fe38e953e6636eadff0ad92575c8fc0fa0819d35d4",
+  "configs/fit775_dec8_X_truth.json": "36ee84b865be8903f2c8d7c608c419d2fe630a5b7350b71cbe5c99f470153a77",
+  "configs/fit775_nov18_G1.json": "ff1e5b49bd2c38fc74cd2d54228383ea5a5b8c314ad2e422b7c8904f2ac20ce0",
+  "configs/fit775_nov18_M_map.json": "6e21c6df56f150d47ff780d28926b3621f14a75ebedd9fef60f262c3ad23ca6c",
+  "configs/fit775_nov18_M_truth.json": "cc435663a6e3634053ca2e12a4043d0744467a2dbd5fd1aa215d63399ba5e468",
+  "configs/fit775_nov18_X_truth.json": "fcf6043f75bb1459fdfb73029e2334e2c50422ceac49464eb528ebe1c21513d3",
+  "configs/fit775_nov25_G1.json": "495e7789dfcd2abeaa43aa469adece4b21cbe5b5ee550ba3a2c880e759dad91c",
+  "configs/fit775_nov25_M_map.json": "3c8cac300f0437e1ddde1c336630514acfd70ece86275f40be95d0bd2fc3cc33",
+  "configs/fit775_nov25_M_truth.json": "e9b5d6995ce5b3cdf0224f679c823f70d7b808b7e735d69d58a56d5ccdd26d08",
+  "configs/fit775_nov25_X_truth.json": "79d61471ffdbcd7acb7e35813db34c2c194fd084837b5c0798f786a72236420c"
+ }
+}
