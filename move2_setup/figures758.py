@@ -20,7 +20,8 @@ for half in 'AB':
  name=f'converted_start_{half}.png';fig.savefig(E/'figs'/name,dpi=130);plt.close(fig)
  captions[name]=f'Four views of the Nov25 half {half} converted start, in the shared cube frame. Grey lines mark the nominal PVC pipe axes from the photo reference; orange shows every unfitted surface patch. A correct reconstruction would surround the grey pipes and cover their full lengths. These rings only convert the sonar seed into a starting surface; no fitting or geometry gain is shown.'
 # No full-profile completion implied by the partial timing curve.
-p=E/'outputs/profile_bound_B.json'
+p=E/'outputs/profile_bound_B_bearing.json'
+if not p.exists():p=E/'outputs/profile_bound_B.json'
 if p.exists():
  r=json.loads(p.read_text());fig,ax=plt.subplots(figsize=(9,6));x=np.arange(1,len(r['frame_seconds'])+1);ax.plot(x,np.cumsum(r['frame_seconds']),color='#e07825',lw=3);ax.axhline(300,color='.35',ls='--',lw=2);ax.set_xlabel('Training frames rendered (of 1,215)',fontsize=15);ax.set_ylabel('Seconds spent rendering',fontsize=15);ax.set_title('One-channel rendering exceeds the fit provision',fontsize=17);ax.text(.03,.82,f"{r['frames_complete']} / 1,215 frames in {r['render_s']:.1f} s\nNo gradients, brightness solve or point echoes included",transform=ax.transAxes,fontsize=14,va='top');ax.tick_params(labelsize=12);fig.tight_layout();fig.savefig(E/'figs/render_provision.png',dpi=130);plt.close(fig)
  captions['render_provision.png']='Timing of the native renderer on the larger Nov25 training half. Orange is cumulative time for one echo channel; the dashed grey line is the entire 300-second fit provision. Completing all 1,215 frames below the line is necessary even before solving brightness or moving patches. This run crosses the line while most frames remain, so this serial implementation cannot supply a complete matched fit.'
