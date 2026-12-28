@@ -787,7 +787,7 @@ def _project_sonar_footprints_batch(
         "in_front": torch.zeros(mean_3d.shape[0], dtype=torch.long, device=mean_3d.device),
     }
     edge_band_fraction = mean_3d.new_zeros((mean_3d.shape[0],))
-    effective_mode = ["skip" if bool(skip.item()) else mode_name for skip in skipped]
+    effective_mode = ["skip" if skip else mode_name for skip in skipped.tolist()]  # 770: one host sync, not one per surfel
     sigma_2d = jac_sigma.clone()
 
     if mode_name == "2dgs_nonlinear" and mean_3d.shape[0] > 0:
@@ -1207,9 +1207,7 @@ def _rasterize_sonar_event_volume_matched_fallback(
     sigma = _condition_sigma_2d(vis_sigma)
     yy, xx = torch.meshgrid(torch.arange(h, device=vis_mu.device, dtype=vis_mu.dtype),
                             torch.arange(w, device=vis_mu.device, dtype=vis_mu.dtype), indexing="ij")
-    for start in range(0, n, int(chunk)):
-        s = sigma[start:start + int(chunk)]
-        mu = vis_mu[start:start + int(chunk)]
+    def _chunk_contribution(s, mu, tot):
         det = s[:, 0, 0] * s[:, 1, 1] - s[:, 0, 1] * s[:, 1, 0]
         dx = xx[None] - mu[:, 0, None, None]
         dy = yy[None] - mu[:, 1, None, None]
@@ -1227,7 +1225,19 @@ def _rasterize_sonar_event_volume_matched_fallback(
             g = torch.where(.0625 * g >= 1 / 255, g, torch.zeros_like(g))
         mass = g.sum(dim=(1, 2), keepdim=True)
         kernel = g / mass.clamp_min(1e-12)
-        out = out + torch.einsum("nec,nhw->cweh", totals[start:start + int(chunk)], kernel)
+        return torch.einsum("nec,nhw->cweh", tot, kernel)
+
+    # 770: under autograd each chunk is recomputed in backward (activation checkpoint):
+    # identical forward arithmetic, bounded memory (dense full-image intermediates per chunk
+    # otherwise accumulate to >15 GB on real frames with ~5k visible surfels).
+    from torch.utils.checkpoint import checkpoint
+    use_ckpt = os.getenv("SONAR_DEPOSITION_CHECKPOINT", "1").strip().lower() not in {"0", "false", "no"}
+    for start in range(0, n, int(chunk)):
+        args = (sigma[start:start + int(chunk)], vis_mu[start:start + int(chunk)], totals[start:start + int(chunk)])
+        if use_ckpt and torch.is_grad_enabled() and any(a.requires_grad for a in args):
+            out = out + checkpoint(_chunk_contribution, *args, use_reentrant=False)
+        else:
+            out = out + _chunk_contribution(*args)
     # Radius is only diagnostic here; the caller retains projection radii.
     return out[0], out[1], out[2], vis_mu.new_zeros(n)
 

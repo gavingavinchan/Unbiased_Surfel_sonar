@@ -1,10 +1,11 @@
-"""Opaque cell-average visibility, revision 371 rule; 768 exact batched broad phase.
+"""Opaque cell-average visibility, revision 371 rule; 768 exact batched broad phase; 770 fused kernel.
 
 The stored decoded geometry is the material definition. Floating evaluation errors
 trigger exact rational predicates, never a physical coincidence tolerance. See
 SONAR_RAY_DEPTH_371.md. Visibility is discrete and has no boundary derivative.
 """
 import math
+import os
 from fractions import Fraction as F
 import torch
 
@@ -113,9 +114,10 @@ def _sample_candidates(points, source, directions, cone, glob, rho, cell_rad, pa
     rows=[]; cols=[]
     thr = torch.cos((cone[loc]+crad+pad).clamp(max=math.pi)) - pad
     full = (cone[loc]+crad+pad) >= math.pi
-    for s0 in range(0, len(loc), 4096):
-        d = ccen @ directions[loc[s0:s0+4096]].T
-        hit = (d >= thr[None,s0:s0+4096]) | full[None,s0:s0+4096]
+    bc = max(64, min(4096, int(5e7 // max(1, len(occ)))))   # bound the cell x blocker block (770)
+    for s0 in range(0, len(loc), bc):
+        d = ccen @ directions[loc[s0:s0+bc]].T
+        hit = (d >= thr[None,s0:s0+bc]) | full[None,s0:s0+bc]
         r, cidx = torch.nonzero(hit, as_tuple=True); rows.append(r); cols.append(loc[s0+cidx])
     rows = torch.cat(rows) if rows else torch.zeros(0,dtype=torch.long,device=dev)
     cols = torch.cat(cols) if cols else torch.zeros(0,dtype=torch.long,device=dev)
@@ -125,9 +127,11 @@ def _sample_candidates(points, source, directions, cone, glob, rho, cell_rad, pa
     inv_full = torch.full((P,), -1, dtype=torch.long, device=dev); inv_full[ok] = inv
     lj = torch.nonzero(live & ~glob).flatten()
     NB = int(len(directions))+1
-    def chunks(sample_chunk):
-        for s0 in range(0, P, sample_chunk):
-            sl = torch.arange(s0, min(P, s0+sample_chunk), device=dev)
+    def chunks(sample_chunk, samples=None):
+        total = P if samples is None else len(samples)
+        for s0 in range(0, total, sample_chunk):
+            sl = (torch.arange(s0, min(P, s0+sample_chunk), device=dev) if samples is None
+                  else samples[s0:s0+sample_chunk])
             okc = ok[sl]; so = sl[okc]; ic = inv_full[so]
             per = cnt[ic]
             ps = so.repeat_interleave(per)
@@ -146,11 +150,13 @@ def _sample_candidates(points, source, directions, cone, glob, rho, cell_rad, pa
             es.append(sl); ej.append(source[sl])
             key = torch.unique(torch.cat(es)*NB+torch.cat(ej))
             yield key//NB, key%NB
+    chunks.csr = dict(ptr=ptr, cols=cols, cnt=cnt, inv_full=inv_full, ok=ok, pdir=pdir, global_list=gl)
     return chunks, stats
 
 
 def ray_depth_visibility(centres, tangent_u, tangent_v, scales, reflectance, representation_error=None, out_dtype=None,
-                         return_decisions=False, cell_deg=0.5, pair_chunk=1_500_000, sample_chunk=65536, full_diagnostics=None):
+                         return_decisions=False, cell_deg=None, pair_chunk=1_500_000, sample_chunk=65536, full_diagnostics=None,
+                         kernel=None):
     """768 exact broad-phase evaluation of the frozen 371/409 rule.
 
     Same quadrature, support, float64 filters, exact rational fallback, source
@@ -214,6 +220,14 @@ def ray_depth_visibility(centres, tangent_u, tangent_v, scales, reflectance, rep
         q=tuple(A*p[l]/B-cj[l] for l in range(3))
         hit=(-hj[0]<=_dot(q,uj)<hj[0] and -hj[1]<=_dot(q,vj)<hj[1])
         return hit,hit and A==B,hit and (B-A)*B>0
+    if kernel is None:
+        kernel = os.environ.get('SONAR_VISIBILITY_KERNEL', 'fused770').strip().lower()
+    if kernel not in ('fused770', '768'):
+        raise ValueError(f'unknown visibility kernel {kernel!r}')
+    if kernel == 'fused770' and not (c.is_cuda and rep is not None):
+        kernel = '768'   # fused path covers the shared64_409 CUDA case
+    if cell_deg is None:
+        cell_deg = 0.1 if kernel == 'fused770' else 0.5   # cells only filter candidates
     directions, cone, glob = _cone_bounds(c, u, v, half)
     chunks, bstats = _sample_candidates(points, source, directions, cone, glob, rho, math.radians(cell_deg))
     n_pairs = 0
@@ -223,7 +237,23 @@ def ray_depth_visibility(centres, tangent_u, tangent_v, scales, reflectance, rep
     mult = torch.zeros(NP, device=c.device, dtype=torch.long)
     hidden = torch.zeros(NP, device=c.device, dtype=torch.bool)
     max_filter = 0.
-    for sI, jI in _rechunk(chunks(sample_chunk), pair_chunk):
+    if kernel == 'fused770' and len(chunks.csr['global_list']):
+        kernel = '768'   # origin-containing/nonfinite cones: unchanged 768 evaluation
+    fallback_samples = None
+    if kernel == 'fused770':
+        # 770: fused certified evaluation of every (sample, cell-candidate) pair in registers.
+        # Samples whose pairs are not all certified (doubled 371 envelopes, coincidence-bound
+        # margins, nonbinned samples) are re-evaluated below by the unchanged 768 pair code.
+        from .ray_depth_fused770 import fused_visibility
+        mult, hidden, flag, max_filter, n_pairs = fused_visibility(
+            points, penv, source, c, u, v, n, half, nab, aa, aenv, rho, directions, cone,
+            n_unit, rep, chunks.csr, gamma)
+        fallback_samples = torch.nonzero(flag).flatten()
+        mult[fallback_samples] = 0; hidden[fallback_samples] = False
+        pair_source = chunks(sample_chunk, fallback_samples) if len(fallback_samples) else iter(())
+    else:
+        pair_source = chunks(sample_chunk)
+    for sI, jI in _rechunk(pair_source, pair_chunk):
         n_pairs += len(sI); iI = source[sI]
         p = points[sI]; pe = penv[sI]
         cj,uj,vj,nj,hj,nabj,aj,aej,rhoj = [x[jI] for x in (c,u,v,n,half,nab,aa,aenv,rho)]
@@ -287,9 +317,12 @@ def ray_depth_visibility(centres, tangent_u, tangent_v, scales, reflectance, rep
         support='half_open_opaque_area_equivalent_rectangle',quadrature='16x16_midpoint',
         numerical_rule='filtered_homogeneous_exact_371' if rep is None else 'filtered_homogeneous_exact_371+representation_coincidence_409',
         visibility_boundary_gradient=False, ancillary_alpha_depth_available=False,training_validity=False,
-        broad_phase='768_exact_angular_cells', candidate_pairs=int(n_pairs), path_dependent_fields=['max_residual_filter_m','exact_point_predicates','exact_plane_pairs','candidate_pairs'], **bstats)
+        broad_phase='768_exact_angular_cells', visibility_kernel=kernel,
+        fallback_samples=(None if fallback_samples is None else int(len(fallback_samples))), candidate_pairs=int(n_pairs), path_dependent_fields=['max_residual_filter_m','exact_point_predicates','exact_plane_pairs','candidate_pairs','fallback_samples','visibility_kernel'], **bstats)
     if rep is None:
         info.update(representation_coincident_pairs=0,representation_inexact_coincident_pairs=0,max_representation_bound_m=0.,min_ordered_parallel_gap_m=None)
+    elif full_diagnostics is None and os.environ.get('SONAR_VISIBILITY_DIAGNOSTICS', 'auto').strip().lower() == 'off':
+        info.update(representation_statistics='skipped: SONAR_VISIBILITY_DIAGNOSTICS=off (diagnostic only; decisions unaffected)')
     elif full_diagnostics or (full_diagnostics is None and count <= 2048):
         info.update(_representation_stats(c, n_unit, half, rep))
     else:
