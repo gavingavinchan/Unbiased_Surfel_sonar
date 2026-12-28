@@ -31,6 +31,14 @@ def observed_step(*a, **kw):
         row = dict(u=tr.updates + 1, grad_decile_edges=q.tolist(), disp_median_mm_by_decile=[float(dsp[dec == i].median()) for i in range(10)],
                    disp_sum_mm_by_decile=[float(dsp[dec == i].sum()) for i in range(10)], n_by_decile=[int((dec == i).sum()) for i in range(10)],
                    frac_low_decile_ge1mm=float((dsp[dec == 0] >= 1.).double().mean()), disp_median_mm=float(dsp.median()), max_step_mm=float(dsp.max()))
+        # 775 readout repair R1 (mechanical): value-quantile buckets are empty when >=10% of surfels have exactly zero gradient (tied edges);
+        # add rank deciles (stable sort, ties by index) and the zero-gradient share/steps. Observer only; no fit change.
+        n = len(g); rk = torch.empty(n, dtype=torch.long, device='cuda'); rk[torch.sort(g, stable=True).indices] = torch.arange(n, device='cuda'); rd = rk * 10 // n
+        z = g == 0
+        row.update(rank_disp_median_mm_by_decile=[float(dsp[rd == i].median()) for i in range(10)], rank_disp_sum_mm_by_decile=[float(dsp[rd == i].sum()) for i in range(10)],
+                   rank_frac_low_decile_ge1mm=float((dsp[rd == 0] >= 1.).double().mean()), zero_grad_frac=float(z.double().mean()),
+                   zero_grad_disp_median_mm=float(dsp[z].median()) if z.any() else None, zero_grad_frac_ge1mm=float((dsp[z] >= 1.).double().mean()) if z.any() else None,
+                   zero_grad_disp_share=float(dsp[z].sum() / dsp.sum()))
     STEP.append(row); return out
 tr.opt.step = observed_step
 tag = f'{half}_s0_{arm}'; ck = E / f'outputs/{DV}/arms/ckpt_{tag}.pt'; ck.parent.mkdir(exist_ok=True)
