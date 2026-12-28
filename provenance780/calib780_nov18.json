@@ -1,0 +1,298 @@
+{
+ "dive": "nov18",
+ "rule": "p90 |grad| per geometry group, first 4 seed-0 minibatches, mapper start, no step",
+ "values": {
+  "M_A": {
+   "scaling": 6.22118022874929e-06,
+   "opacity": 1.4142937288852409e-05
+  },
+  "M_B": {
+   "scaling": 1.0036721505457535e-05,
+   "opacity": 3.027070670214016e-05
+  },
+  "X_A": {
+   "scaling": 1.0400047358416487e-05,
+   "opacity": 2.785444667097181e-05
+  },
+  "X_B": {
+   "scaling": 1.2605322808667552e-05,
+   "opacity": 2.970109198940918e-05
+  }
+ },
+ "detail": {
+  "M_A": {
+   "config": "/home/gavin/sonar-recon/experiments/775-matched-law-twin-does-the-free-surfel-fit-hold-its-own-cube/configs/fit775_nov18_M_map.json",
+   "start": "/home/gavin/sonar-recon/experiments/775-matched-law-twin-does-the-free-surfel-fit-hold-its-own-cube/outputs/nov18/ms_start_A.npz",
+   "N_k": 63,
+   "surfels": 5568,
+   "batches": [
+    [
+     16,
+     30,
+     20,
+     8
+    ],
+    [
+     43,
+     60,
+     52,
+     4
+    ],
+    [
+     53,
+     58,
+     10,
+     2
+    ],
+    [
+     57,
+     23,
+     24,
+     46
+    ]
+   ],
+   "coords": {
+    "scaling": 44544,
+    "opacity": 22272
+   },
+   "zero_frac": {
+    "scaling": 0.42910380747126436,
+    "opacity": 0.1590337643678161
+   },
+   "quantiles": {
+    "scaling": {
+     "0.5": 1.4850081663720384e-33,
+     "0.75": 2.5928052814681314e-17,
+     "0.9": 2.0333278788996224e-13,
+     "0.99": 8.871426297218913e-07
+    },
+    "opacity": {
+     "0.5": 1.195366678530263e-06,
+     "0.75": 3.7997405115675065e-06,
+     "0.9": 8.102264200715589e-06,
+     "0.99": 2.1217554149188824e-05
+    }
+   },
+   "s": 14.347740596043877
+  },
+  "M_B": {
+   "config": "/home/gavin/sonar-recon/experiments/775-matched-law-twin-does-the-free-surfel-fit-hold-its-own-cube/configs/fit775_nov18_M_map.json",
+   "start": "/home/gavin/sonar-recon/experiments/775-matched-law-twin-does-the-free-surfel-fit-hold-its-own-cube/outputs/nov18/ms_start_B.npz",
+   "N_k": 61,
+   "surfels": 5664,
+   "batches": [
+    [
+     16,
+     27,
+     20,
+     8
+    ],
+    [
+     42,
+     34,
+     51,
+     4
+    ],
+    [
+     52,
+     58,
+     10,
+     2
+    ],
+    [
+     44,
+     23,
+     24,
+     43
+    ]
+   ],
+   "coords": {
+    "scaling": 45312,
+    "opacity": 22656
+   },
+   "zero_frac": {
+    "scaling": 0.4100017655367232,
+    "opacity": 0.21808792372881355
+   },
+   "quantiles": {
+    "scaling": {
+     "0.5": 1.436920322214654e-28,
+     "0.75": 5.742918322493231e-16,
+     "0.9": 2.5781527086821202e-12,
+     "0.99": 2.2763611787013343e-06
+    },
+    "opacity": {
+     "0.5": 1.1254725222897832e-06,
+     "0.75": 4.172186550022161e-06,
+     "0.9": 1.0820690022228519e-05,
+     "0.99": 3.331789812364161e-05
+    }
+   },
+   "s": 13.498318445985205
+  },
+  "X_A": {
+   "config": "/home/gavin/sonar-recon/experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/configs/fit763_nov18.json",
+   "start": "/home/gavin/sonar-recon/experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/outputs/nov18/start763_A.npz",
+   "N_k": 63,
+   "surfels": 5568,
+   "batches": [
+    [
+     16,
+     30,
+     20,
+     8
+    ],
+    [
+     43,
+     60,
+     52,
+     4
+    ],
+    [
+     53,
+     58,
+     10,
+     2
+    ],
+    [
+     57,
+     23,
+     24,
+     46
+    ]
+   ],
+   "coords": {
+    "scaling": 44544,
+    "opacity": 22272
+   },
+   "zero_frac": {
+    "scaling": 0.42712823275862066,
+    "opacity": 0.1590337643678161
+   },
+   "quantiles": {
+    "scaling": {
+     "0.5": 6.624032257080503e-33,
+     "0.75": 4.169952711909965e-17,
+     "0.9": 4.120377785710557e-13,
+     "0.99": 1.1243315475439876e-06
+    },
+    "opacity": {
+     "0.5": 2.756979142759519e-06,
+     "0.75": 7.543144761257281e-06,
+     "0.9": 1.6139482067956123e-05,
+     "0.99": 4.0899754931160726e-05
+    }
+   },
+   "s": 13.663115186034702
+  },
+  "X_B": {
+   "config": "/home/gavin/sonar-recon/experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/configs/fit763_nov18.json",
+   "start": "/home/gavin/sonar-recon/experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/outputs/nov18/start763_B.npz",
+   "N_k": 61,
+   "surfels": 5664,
+   "batches": [
+    [
+     16,
+     27,
+     20,
+     8
+    ],
+    [
+     42,
+     34,
+     51,
+     4
+    ],
+    [
+     52,
+     58,
+     10,
+     2
+    ],
+    [
+     44,
+     23,
+     24,
+     43
+    ]
+   ],
+   "coords": {
+    "scaling": 45312,
+    "opacity": 22656
+   },
+   "zero_frac": {
+    "scaling": 0.4046830861581921,
+    "opacity": 0.21808792372881355
+   },
+   "quantiles": {
+    "scaling": {
+     "0.5": 9.89332830913975e-28,
+     "0.75": 1.5173170381824831e-15,
+     "0.9": 4.1535032791612035e-12,
+     "0.99": 2.3796732216396717e-06
+    },
+    "opacity": {
+     "0.5": 2.6266395707352785e-06,
+     "0.75": 8.510105317327543e-06,
+     "0.9": 1.735191744955955e-05,
+     "0.99": 4.444072128535493e-05
+    }
+   },
+   "s": 13.59089763998054
+  }
+ },
+ "energy_detail": {
+  "M_A": {
+   "scaling": {
+    "total_energy": 6.303593007823828e-09,
+    "cutoff_index": 38,
+    "bearing_fraction": 0.0008755387931034483
+   },
+   "opacity": {
+    "total_energy": 6.24461474015871e-07,
+    "cutoff_index": 727,
+    "bearing_fraction": 0.0326867816091954
+   }
+  },
+  "M_B": {
+   "scaling": {
+    "total_energy": 2.1256566201806298e-08,
+    "cutoff_index": 46,
+    "bearing_fraction": 0.001037252824858757
+   },
+   "opacity": {
+    "total_energy": 1.5733437666425562e-06,
+    "cutoff_index": 292,
+    "bearing_fraction": 0.012932556497175141
+   }
+  },
+  "X_A": {
+   "scaling": {
+    "total_energy": 1.2940832607496974e-08,
+    "cutoff_index": 27,
+    "bearing_fraction": 0.0006285919540229885
+   },
+   "opacity": {
+    "total_energy": 2.5383936741065396e-06,
+    "cutoff_index": 700,
+    "bearing_fraction": 0.03147449712643678
+   }
+  },
+  "X_B": {
+   "scaling": {
+    "total_energy": 2.7841020648211412e-08,
+    "cutoff_index": 49,
+    "bearing_fraction": 0.0011034604519774012
+   },
+   "opacity": {
+    "total_energy": 2.8733076796010936e-06,
+    "cutoff_index": 828,
+    "bearing_fraction": 0.03659074858757062
+   }
+  }
+ },
+ "peak_vram": 1253664768,
+ "process_s": 55.101059575914405,
+ "denied": [],
+ "rule_metadata_correction": "The inherited p90 text is stale metadata only: calib780.py used descending float64 cumulative g\u00b2 energy at 50%; energy_detail records the cutoffs. No numeric value changed."
+}

@@ -1,0 +1,39 @@
+{
+  "checks": {
+    "seal777": true,
+    "scripts/arm777.py": true,
+    "scripts/calib777.py": true,
+    "scripts/common777.py": true,
+    "scripts/convert760.py": true,
+    "scripts/diagnan777.py": true,
+    "scripts/eval771.py": true,
+    "scripts/figs777.py": false,
+    "scripts/mkcfg777.py": true,
+    "scripts/post777.py": true,
+    "scripts/regress777.py": true,
+    "scripts/run772.py": true,
+    "scripts/seal777.py": true,
+    "configs/fit777_dec8_MS.json": true,
+    "configs/fit777_dec8_MT.json": true,
+    "configs/fit777_dec8_XS.json": true,
+    "configs/fit777_dec8_XT.json": true,
+    "configs/fit777_nov18_MS.json": true,
+    "configs/fit777_nov18_MT.json": true,
+    "configs/fit777_nov18_XS.json": true,
+    "configs/fit777_nov18_XT.json": true,
+    "configs/fit777_nov25_MS.json": true,
+    "configs/fit777_nov25_MT.json": true,
+    "configs/fit777_nov25_XS.json": true,
+    "configs/fit777_nov25_XT.json": true,
+    "core": true
+  },
+  "exception": "figs777 matches final 52fee3f; modified after seal, visualization only",
+  "files": {
+    "/home/gavin/sonar-recon/experiments/777-calm-geometry-steps-on-the-twin-gradient-proportional-adam/outputs/calib777_nov18.json": "8641020cf513e39ac892edec264d02f836c298080913d4630cca06cf680aa4bf",
+    "/home/gavin/sonar-recon/experiments/777-calm-geometry-steps-on-the-twin-gradient-proportional-adam/outputs/calib777_dec8.json": "7c49742f9905f1f48abb39538a469af9dd3800e1c937d3194452f8d363f91ab0",
+    "/home/gavin/sonar-recon/experiments/777-calm-geometry-steps-on-the-twin-gradient-proportional-adam/outputs/calib777_nov25.json": "e436df78c79e7406f6025385a96d4372bd58684130e0bb395aee42fa8a514144",
+    "/home/gavin/sonar-recon/experiments/777-calm-geometry-steps-on-the-twin-gradient-proportional-adam/outputs/nov25/arms/arm_B_s0_MT.json": "4df62ff19edc78a592f9253ba206cf839fbe3730edb5420c8e72c30aa0b5f058",
+    "/home/gavin/sonar-recon/experiments/777-calm-geometry-steps-on-the-twin-gradient-proportional-adam/outputs/nov18/arms/arm_B_s0_MT.json": "8f1e5e5d7393db66d2d8978dc750bf2dde01f7b56531aade9e5136bb070c1c94",
+    "/home/gavin/sonar-recon/experiments/777-calm-geometry-steps-on-the-twin-gradient-proportional-adam/outputs/post777.json": "330e7a77c5fdad22f3aa3c5b03f53fc9759c76e870a8813fdaa99c2b38583bf6"
+  }
+}

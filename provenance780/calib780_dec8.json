@@ -1,0 +1,297 @@
+{
+ "dive": "dec8",
+ "rule": "energy median: float64 cumulative squared gradient, descending |g|, first crossing 50%; first four seed-0 minibatches at mapper start, no step",
+ "values": {
+  "M_A": {
+   "scaling": 1.1170987818331923e-05,
+   "opacity": 2.855340608221013e-05
+  },
+  "M_B": {
+   "scaling": 1.1863457984873094e-06,
+   "opacity": 7.345177891693311e-06
+  },
+  "X_A": {
+   "scaling": 2.529582616261905e-06,
+   "opacity": 2.7029875127482228e-05
+  },
+  "X_B": {
+   "scaling": 1.7195199006891926e-06,
+   "opacity": 1.2942589819431305e-05
+  }
+ },
+ "detail": {
+  "M_A": {
+   "config": "/home/gavin/sonar-recon/experiments/775-matched-law-twin-does-the-free-surfel-fit-hold-its-own-cube/configs/fit775_dec8_M_map.json",
+   "start": "/home/gavin/sonar-recon/experiments/775-matched-law-twin-does-the-free-surfel-fit-hold-its-own-cube/outputs/dec8/ms_start_A.npz",
+   "N_k": 37,
+   "surfels": 7224,
+   "batches": [
+    [
+     4,
+     34,
+     20,
+     18
+    ],
+    [
+     2,
+     3,
+     35,
+     24
+    ],
+    [
+     11,
+     36,
+     1,
+     0
+    ],
+    [
+     22,
+     30,
+     21,
+     10
+    ]
+   ],
+   "coords": {
+    "scaling": 57792,
+    "opacity": 28896
+   },
+   "zero_frac": {
+    "scaling": 0.5155557862679956,
+    "opacity": 0.2675110741971207
+   },
+   "quantiles": {
+    "scaling": {
+     "0.5": 0.0,
+     "0.75": 3.619999949744677e-19,
+     "0.9": 1.786578019856087e-14,
+     "0.99": 4.350981477330126e-08
+    },
+    "opacity": {
+     "0.5": 1.4306550610854174e-07,
+     "0.75": 6.849723916957373e-07,
+     "0.9": 4.09339463658398e-06,
+     "0.99": 2.7300297733745528e-05
+    }
+   },
+   "s": 17.736404911032878
+  },
+  "M_B": {
+   "config": "/home/gavin/sonar-recon/experiments/775-matched-law-twin-does-the-free-surfel-fit-hold-its-own-cube/configs/fit775_dec8_M_map.json",
+   "start": "/home/gavin/sonar-recon/experiments/775-matched-law-twin-does-the-free-surfel-fit-hold-its-own-cube/outputs/dec8/ms_start_B.npz",
+   "N_k": 46,
+   "surfels": 9248,
+   "batches": [
+    [
+     2,
+     42,
+     4,
+     20
+    ],
+    [
+     19,
+     43,
+     11,
+     1
+    ],
+    [
+     18,
+     21,
+     23,
+     27
+    ],
+    [
+     6,
+     35,
+     10,
+     3
+    ]
+   ],
+   "coords": {
+    "scaling": 73984,
+    "opacity": 36992
+   },
+   "zero_frac": {
+    "scaling": 0.5381028330449827,
+    "opacity": 0.2883055795847751
+   },
+   "quantiles": {
+    "scaling": {
+     "0.5": 0.0,
+     "0.75": 5.657224852580715e-22,
+     "0.9": 1.9939260398693445e-15,
+     "0.99": 4.0945099684108644e-08
+    },
+    "opacity": {
+     "0.5": 1.942624976436491e-07,
+     "0.75": 8.081368463308536e-07,
+     "0.9": 2.0423623709575625e-06,
+     "0.99": 7.6026961733077614e-06
+    }
+   },
+   "s": 22.364904966088943
+  },
+  "X_A": {
+   "config": "/home/gavin/sonar-recon/experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/configs/fit763_dec8.json",
+   "start": "/home/gavin/sonar-recon/experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/outputs/dec8/start763_A.npz",
+   "N_k": 37,
+   "surfels": 7224,
+   "batches": [
+    [
+     4,
+     34,
+     20,
+     18
+    ],
+    [
+     2,
+     3,
+     35,
+     24
+    ],
+    [
+     11,
+     36,
+     1,
+     0
+    ],
+    [
+     22,
+     30,
+     21,
+     10
+    ]
+   ],
+   "coords": {
+    "scaling": 57792,
+    "opacity": 28896
+   },
+   "zero_frac": {
+    "scaling": 0.5158499446290143,
+    "opacity": 0.2675110741971207
+   },
+   "quantiles": {
+    "scaling": {
+     "0.5": 0.0,
+     "0.75": 1.0932456347249701e-18,
+     "0.9": 8.912782350264256e-14,
+     "0.99": 1.4849756880153066e-07
+    },
+    "opacity": {
+     "0.5": 7.603593132898823e-07,
+     "0.75": 3.054413923564425e-06,
+     "0.9": 7.952631676744204e-06,
+     "0.99": 3.061342886212514e-05
+    }
+   },
+   "s": 17.108057062025182
+  },
+  "X_B": {
+   "config": "/home/gavin/sonar-recon/experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/configs/fit763_dec8.json",
+   "start": "/home/gavin/sonar-recon/experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/outputs/dec8/start763_B.npz",
+   "N_k": 46,
+   "surfels": 9248,
+   "batches": [
+    [
+     2,
+     42,
+     4,
+     20
+    ],
+    [
+     19,
+     43,
+     11,
+     1
+    ],
+    [
+     18,
+     21,
+     23,
+     27
+    ],
+    [
+     6,
+     35,
+     10,
+     3
+    ]
+   ],
+   "coords": {
+    "scaling": 73984,
+    "opacity": 36992
+   },
+   "zero_frac": {
+    "scaling": 0.5341830666089965,
+    "opacity": 0.2883055795847751
+   },
+   "quantiles": {
+    "scaling": {
+     "0.5": 0.0,
+     "0.75": 2.701875055621283e-21,
+     "0.9": 9.684425502742568e-15,
+     "0.99": 1.5090481383595007e-07
+    },
+    "opacity": {
+     "0.5": 8.451865483039001e-07,
+     "0.75": 3.1792548611520033e-06,
+     "0.9": 6.989195435380688e-06,
+     "0.99": 1.8399722102912958e-05
+    }
+   },
+   "s": 22.34224310098216
+  }
+ },
+ "energy_detail": {
+  "M_A": {
+   "scaling": {
+    "total_energy": 2.2650371882012965e-09,
+    "cutoff_index": 2,
+    "bearing_fraction": 5.191029900332226e-05
+   },
+   "opacity": {
+    "total_energy": 8.790388435983098e-07,
+    "cutoff_index": 256,
+    "bearing_fraction": 0.008893964562569214
+   }
+  },
+  "M_B": {
+   "scaling": {
+    "total_energy": 1.0096752712155405e-10,
+    "cutoff_index": 12,
+    "bearing_fraction": 0.0001757136678200692
+   },
+   "opacity": {
+    "total_energy": 1.1661234756625231e-07,
+    "cutoff_index": 403,
+    "bearing_fraction": 0.01092128027681661
+   }
+  },
+  "X_A": {
+   "scaling": {
+    "total_energy": 4.2940121749056966e-10,
+    "cutoff_index": 13,
+    "bearing_fraction": 0.00024224806201550387
+   },
+   "opacity": {
+    "total_energy": 1.3471800179895967e-06,
+    "cutoff_index": 412,
+    "bearing_fraction": 0.014292635658914728
+   }
+  },
+  "X_B": {
+   "scaling": {
+    "total_energy": 4.165437400826344e-10,
+    "cutoff_index": 29,
+    "bearing_fraction": 0.00040549307958477506
+   },
+   "opacity": {
+    "total_energy": 8.03151263458194e-07,
+    "cutoff_index": 1112,
+    "bearing_fraction": 0.030087586505190313
+   }
+  }
+ },
+ "peak_vram": 1453798912,
+ "process_s": 79.5527140890481,
+ "denied": []
+}

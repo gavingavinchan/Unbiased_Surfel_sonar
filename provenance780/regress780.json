@@ -1,0 +1,12 @@
+{
+ "exact_first_two_777": true,
+ "nomotion_key_absent": true,
+ "overrides": {
+  "xyz": 0.001,
+  "rotation": 0.002,
+  "scaling": 0.003,
+  "opacity": 0.004,
+  "points": 1e-15
+ },
+ "peak_vram": 1275033600
+}
