@@ -4,7 +4,7 @@ import json, csv, sys, numpy as np
 from pathlib import Path
 E = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(E / 'scripts')); import eval771 as EV
 C = json.loads((E / 'configs/fit760.json').read_text()); S = np.array(json.loads(Path(C['frame_json']).read_text())['dives'][C['dive']][C['frame_key']])
-import re; rows = {int(re.findall(r'(\d+)\.png', r['sonar_path'])[0]): r for r in csv.DictReader(open(C['poses_csv']))}
+rows = {int(r['timestamp_ms']): r for r in csv.DictReader(open(C['poses_csv']))}   # 760: Nov18 poses.csv carries timestamp_ms
 k = json.loads((E / 'configs/seal760.json').read_text())['k']; out = {}
 for h in 'AB':
     g0 = EV.load_map(E / f'outputs/start760_{h}.npz'); ts = np.load(E / f'outputs/start760_{h}.npz')['timestamps_ms']

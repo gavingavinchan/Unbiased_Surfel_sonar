@@ -1,0 +1,143 @@
+[
+ {
+  "dive": "Nov25",
+  "half": "A",
+  "brief": "774",
+  "strict_start": 5,
+  "strict_nomotion": 5,
+  "strict_free": 3,
+  "t30_start": 7,
+  "t30_free": 7,
+  "lost": [
+   "bottom PM-PP",
+   "top MM-MP"
+  ],
+  "gained": [],
+  "heldout_free_minus_nomotion": 0.02614108994907982,
+  "ci95": [
+   0.016462228019247536,
+   0.0361601250976671
+  ],
+  "c41_start": 0.3794509831897173,
+  "c41_free": 0.40087418843292016,
+  "v1_start": 0.08390363240106974,
+  "v1_free": 0.06481690319568002,
+  "passes": false
+ },
+ {
+  "dive": "Nov25",
+  "half": "B",
+  "brief": "774",
+  "strict_start": 4,
+  "strict_nomotion": 4,
+  "strict_free": 1,
+  "t30_start": 4,
+  "t30_free": 4,
+  "lost": [
+   "bottom MM-MP",
+   "top MM-MP",
+   "top PM-PP"
+  ],
+  "gained": [],
+  "heldout_free_minus_nomotion": 0.0412805260388005,
+  "ci95": [
+   0.021598420076580915,
+   0.0643247445569713
+  ],
+  "c41_start": 0.36429523404141123,
+  "c41_free": 0.4597063056216136,
+  "v1_start": 0.07577324041271946,
+  "v1_free": 0.05307424902264674,
+  "passes": false
+ },
+ {
+  "dive": "Dec8",
+  "half": "A",
+  "brief": "759",
+  "strict_start": 3,
+  "strict_nomotion": 3,
+  "strict_free": 3,
+  "t30_start": 4,
+  "t30_free": 5,
+  "lost": [],
+  "gained": [],
+  "heldout_free_minus_nomotion": -0.02971588016553528,
+  "ci95": [
+   -0.061212476210321894,
+   0.006560847453151461
+  ],
+  "c41_start": 0.35082231165146016,
+  "c41_free": 0.4318573309390639,
+  "v1_start": 0.06809790073837342,
+  "v1_free": 0.08469744282594066,
+  "passes": false
+ },
+ {
+  "dive": "Dec8",
+  "half": "B",
+  "brief": "759",
+  "strict_start": 2,
+  "strict_nomotion": 2,
+  "strict_free": 1,
+  "t30_start": 2,
+  "t30_free": 1,
+  "lost": [
+   "bottom PM-PP"
+  ],
+  "gained": [],
+  "heldout_free_minus_nomotion": 0.027310905775697503,
+  "ci95": [
+   0.017167204417718906,
+   0.04153289857393683
+  ],
+  "c41_start": 0.37193390697175177,
+  "c41_free": 0.46840055419360005,
+  "v1_start": 0.09822523099068241,
+  "v1_free": 0.0761697087536849,
+  "passes": false
+ },
+ {
+  "dive": "Nov18",
+  "half": "A",
+  "brief": "760",
+  "strict_start": 0,
+  "strict_nomotion": 0,
+  "strict_free": 0,
+  "t30_start": 2,
+  "t30_free": 2,
+  "lost": [],
+  "gained": [],
+  "heldout_free_minus_nomotion": 0.0862681677427043,
+  "ci95": [
+   0.05510396562032261,
+   0.11836560592873163
+  ],
+  "c41_start": 0.3386481803458803,
+  "c41_free": 0.3728194549853224,
+  "v1_start": 0.10544142260063762,
+  "v1_free": 0.10064538802001449,
+  "passes": false
+ },
+ {
+  "dive": "Nov18",
+  "half": "B",
+  "brief": "760",
+  "strict_start": 2,
+  "strict_nomotion": 2,
+  "strict_free": 2,
+  "t30_start": 3,
+  "t30_free": 3,
+  "lost": [],
+  "gained": [],
+  "heldout_free_minus_nomotion": 0.07819887699632555,
+  "ci95": [
+   0.04457015026486834,
+   0.10540359822467275
+  ],
+  "c41_start": 0.3593061199972609,
+  "c41_free": 0.3290034708721239,
+  "v1_start": 0.09346851223524522,
+  "v1_free": 0.10254221052318989,
+  "passes": false
+ }
+]
