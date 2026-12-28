@@ -185,5 +185,7 @@
  "key_applied": true,
  "all_pass": true,
  "peak_vram": 1274841088,
- "denied": []
+ "denied": [],
+ "R2_with_key_first_two_exact": true,
+ "R2_nonfinite_hits": 0
 }

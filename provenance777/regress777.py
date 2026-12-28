@@ -28,3 +28,10 @@ Mg, _ = load_start(H, 'nov18', 'MT', 'B'); g3 = {g['name']: g['eps'] for g in K.
 res['key_present_eps'] = g3; res['key_applied'] = g3 == dict(xyz=1e-3, rotation=2e-3, scaling=3e-3, opacity=1e-15, points=1e-15)
 res['all_pass'] = res['exact_first_two_updates'] and res['update1_step_median_exact'] and res['nomotion_identical'] and res['key_applied']
 res.update(peak_vram=torch.cuda.max_memory_allocated(), denied=DENIED); dump(E / 'outputs/regress777.json', res); print(json.dumps({k: res[k] for k in ('exact_first_two_updates', 'update1_step_median_exact', 'nomotion_identical', 'key_applied', 'all_pass')}))
+# (4) repair R2 (non-finite gradient guard, active only with geometry_eps): no-op on finite gradients -> 777 Nov18 B MT first two recorded updates reproduce exactly
+os.environ['CFG763'] = str(E / 'configs/fit777_nov18_MT.json'); C4 = Path(os.environ['CFG763'])
+H4 = strided_half(C4, 'B'); M4, i4 = load_start(H4, 'nov18', 'MT', 'B'); t4 = K.Trainer(H4, M4, 0, i4['energy']); r777 = json.loads((E / 'outputs/nov18/arms/arm_B_s0_MT.json').read_text())
+rows4 = [t4.step() for _ in range(2)]
+res['R2_with_key_first_two_exact'] = all(r[q] == r777['records'][i][q] for i, r in enumerate(rows4) for q in keys); res['R2_nonfinite_hits'] = t4.clamp_hits.get('nonfinite_grad', 0)
+res['all_pass'] = res['all_pass'] and res['R2_with_key_first_two_exact']
+dump(E / 'outputs/regress777.json', res); print('R2', res['R2_with_key_first_two_exact'], res['R2_nonfinite_hits'], 'all_pass', res['all_pass'])

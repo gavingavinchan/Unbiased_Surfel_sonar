@@ -215,6 +215,7 @@ class Trainer:
         ge = (getattr(H, 'C', None) or {}).get('geometry_eps')
         ge = ge[H.half] if ge else {}
         assert set(ge) <= {'xyz', 'rotation', 'scaling'}, ge
+        self.geometry_eps = dict(ge)
         self.opt = torch.optim.Adam([dict(params=[t], lr=LR[k], name=k, **({'eps': float(ge[k])} if k in ge else {})) for k, t in M.params()],
                                     betas=(.9, .999), eps=1e-15)
         self.updates = 0
@@ -238,6 +239,13 @@ class Trainer:
             loss = 0.5 * (pred - H.target(j)).square().sum() / self.E * H.N / len(b)
             loss.backward(); tot += float(loss)
         x0 = M.m._xyz.detach().clone()
+        if self.geometry_eps:   # 777 repair (only with geometry_eps): a non-finite gradient entry (renderer backward edge case) is zeroed, that entry skips this update
+            with torch.no_grad():
+                for _, t in M.params():
+                    if t.grad is None: continue
+                    bad = ~torch.isfinite(t.grad)
+                    if bad.any():
+                        self.clamp_hits['nonfinite_grad'] = self.clamp_hits.get('nonfinite_grad', 0) + int(bad.sum()); t.grad[bad] = 0.
         self.opt.step()
         with torch.no_grad():
             m = M.m
