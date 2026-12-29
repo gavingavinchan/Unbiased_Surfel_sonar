@@ -1980,14 +1980,16 @@ def render_sonar(
     diagnostic785 = None
     labels785 = getattr(pc, 'emission_labels785', None)
     if labels785 is not None:
-        if not _can_use_sonar_cuda_rasterizer(device):
-            raise RuntimeError('785 diagnostic requires identical CUDA raster path')
+        raster785 = _rasterize_sonar_event_volume if _can_use_sonar_cuda_rasterizer(device) else _rasterize_sonar_event_volume_matched_fallback
         parts785 = []
         for pipe785 in range(12):
             if visible_idx.numel() and 'event_returns' in locals():
+                surf785 = torch.nonzero(labels785[visible_idx] == pipe785, as_tuple=False).flatten()
+                remap785 = torch.full((len(visible_idx),), -1, device=device, dtype=torch.long)
+                remap785[surf785] = torch.arange(len(surf785), device=device)
                 keep785 = labels785[visible_idx[event_surfel_idx]] == pipe785
-                rr785, _, _, _ = _rasterize_sonar_event_volume(
-                    vis_mu, vis_sigma, vis_range, event_surfel_idx[keep785],
+                rr785, _, _, _ = raster785(
+                    vis_mu[surf785], vis_sigma[surf785], vis_range[surf785], remap785[event_surfel_idx[keep785]],
                     event_ray_ids[keep785], event_returns[keep785], event_share[keep785],
                     W, H, int(runtime_contract['elev_bins']))
                 ew785 = _elevation_bin_weights(int(runtime_contract['elev_bins']), runtime_contract['elev_weight_mode'], device=device, dtype=viewspace_points.dtype)
