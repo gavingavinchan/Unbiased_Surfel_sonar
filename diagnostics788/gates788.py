@@ -123,5 +123,5 @@ try:
    dump('decision.json',dict(label='FROZEN-UNAVAILABLE',blocker=mode+' expanded-trace/parity gate fails',max_frame_error=err,changed_frames=sum(bool(c) for c in changes)));cost('unavailable');sys.exit(0)
  dump('decision.json',dict(label='FROZEN-UNAVAILABLE',blocker='gates passed; ray execution not yet implemented'))
  cost('gates complete')
-except BaseException:
+except Exception:
  (E/'logs/error.txt').write_text(traceback.format_exc());cost('error');raise
