@@ -602,3 +602,5 @@ change or ladder advancement. See experiment 456 for the scientific verdict.
 
 ## 784 — fixed-state audit (Codex)
 Prepared signed gradient aggregation, historical first-step reproduction, finite differences and four realized clamped probes. No optimizer trajectory or coefficient refit. Source sealed before pilot.
+
+784 completed: STEP-RISK, full-frame +0.000623197 versus first-batch +0.004032595. No noise-risk or point-risk label. First-batch point direction is zero; qualification explicitly supersedes vacuous raw derivative-valid flag. GPU process 164.73 s; no trajectory.

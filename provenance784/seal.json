@@ -1,0 +1,11 @@
+{
+  "scripts/run.sh": "c01a1c3bedf7e7769badea1e17e46fd870e65b6c633388b79c42b6d71bf99432",
+  "scripts/preflight.py": "e15b9ca8544a8d4bc385a6c7bde2b80cd3888afe9f4131b6613e94c1792a4ebd",
+  "scripts/audit784.py": "40b50c234cd2706716c3313f9762d1c88f62d6f0e07e502655d134987100e985",
+  "configs/PROTOCOL.amended.md": "70a52770b5c50d063d1e4ae734e15d1e2f9ff840bc992010e9432e0ed5c212ac",
+  "configs/REVIEW.binding.md": "3e692c4853f86008c6b98008be3742e4b6af1e47cbe1cf0e6da50e7978355610",
+  "configs/fit780_nov18_MT_S.json": "8d42df131ded25ff3f1ca887f054b11d7625100d8bc71abf740182babaa4f306",
+  "configs/PROTOCOL.original.md": "867b7fa177b6e133cc8b3b53f2e2b435daf8640e477e5080bfd306d7f1408a15",
+  "provenance/preflight.json": "732bfd80eb0e379244820ff83994aad80c75ced4e22e5d50f49cd1febb2e3056",
+  "fork_commit": "e0bfcbb243c02d7e870c273eaac8c2fd475b89a4"
+}

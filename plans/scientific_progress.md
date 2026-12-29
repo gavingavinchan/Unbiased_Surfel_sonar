@@ -1062,3 +1062,5 @@ acceptance/rejection and retained failures belong to experiment 456 RESULTS.md.
 
 ## 784 numerical diagnostic (Codex)
 Float64 per-frame aggregation reconstructs g_b=N/n_b sum(g_i). Noise fraction and rho are descriptive. Realized full/batch and points-only steps rank STEP/NOISE/POINT risks; boundary crossings void derivative split only. See provenance780/PROTOCOL784.md.
+
+784: all 61 gradients aggregate; historical update1 within 4.77e-7. Joint FD invalid at both fixed radii with boundary crossings. Original point-only FD is zero-information (zero first-batch point direction). Realized STEP-RISK remains valid under binding review; first-order/curvature split unavailable. Raw numerical records are preserved, qualification is additive, not a rerun.

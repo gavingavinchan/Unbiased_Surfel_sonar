@@ -1,0 +1,28 @@
+{
+  "harness_commit": "95c6808856e4995701aec572a67477b13a7286ab",
+  "fork_branch": "exp/784-fixed-gradient-audit",
+  "fork_commit": "e0bfcbb243c02d7e870c273eaac8c2fd475b89a4",
+  "dataset_versions": [
+    "real_cube_nov18_ballpose_v1",
+    "cube_frame_three_dives_v1",
+    "camera_model_v2",
+    "775 matched/nov18_B_noisy.npz and mt_start_B.npz"
+  ],
+  "config_path": "configs/fit780_nov18_MT_S.json",
+  "metrics": {
+    "labels": [
+      "STEP-RISK"
+    ],
+    "tau": 1e-09,
+    "fd_valid": {
+      "joint": false,
+      "points": true
+    },
+    "no_optimizer_steps": true,
+    "coefficients_frozen": true
+  },
+  "gpu_process_wall_s": 164.73,
+  "gpu_peak_vram_bytes": 1298895872,
+  "labels_qualification": "outputs/availability.json",
+  "source_seal": "provenance/seal.json"
+}

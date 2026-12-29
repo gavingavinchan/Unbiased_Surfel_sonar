@@ -1,0 +1,14 @@
+{
+  "move2_fit/core771.py": "a4f558ce0ba0efcaa7dd905bd41561894181fb315ed72bee6453436da748d8ed",
+  "gaussian_renderer/__init__.py": "1315f9480c981ab9030120a0b269a3f9e0801027fcae5739c44b1a1614e02f2f",
+  "gaussian_renderer/ray_depth_layers.py": "3bf9585114d9a3d70d4797faf0d2901e731dcb1126d7479ac5522c655cce69fd",
+  "gaussian_renderer/move2_points771.py": "29ecb1c506404a030fbb0cac3fa96c468ec0d252d322926550338e0eb6e17fe6",
+  "/home/gavin/sonar-recon/experiments/780-calm-size-steps-on-the-twin-truth-starts-last-optimizer-fix/configs/seal777.json": "2f02933b4728124f762e9a37fb54095630306773bc27002a0bab7963cc946625",
+  "/home/gavin/sonar-recon/experiments/784-fixed-truth-gradient-audit-for-the-january-decision/configs/fit780_nov18_MT_S.json": "8d42df131ded25ff3f1ca887f054b11d7625100d8bc71abf740182babaa4f306",
+  "/home/gavin/sonar-recon/experiments/775-matched-law-twin-does-the-free-surfel-fit-hold-its-own-cube/outputs/nov18/mt_start_B.npz": "721e4435753edc954fc5398855dd36f1864f085f7b4585975420e1c490ae7162",
+  "/home/gavin/sonar-recon/experiments/780-calm-size-steps-on-the-twin-truth-starts-last-optimizer-fix/outputs/S/nov18/arms/update1_B_MT.npz": "36e5ab3bdac3f0a9558e87b95981f694f6c1cbddeeabbf33e05294e599d07c21",
+  "/home/gavin/sonar-recon/experiments/763-simulated-twin-of-the-free-surfel-real-cube-fit/outputs/diag/truth_nov18_B.npz": "5b56244e76995feb48a94b0f2d5bd25b2b9cbc798a2208cbe0609d9a4867bb31",
+  "/home/gavin/sonar-recon/experiments/775-matched-law-twin-does-the-free-surfel-fit-hold-its-own-cube/outputs/matched/nov18_B_noisy.npz": "ea4b025bae1cfd10d9039ad4f495b63b1444aa62e6ce394c4e29bb3f37b28699",
+  "/home/gavin/sonar-recon/data/real_cube_nov18_ballpose_v1/poses.csv": "cdafe2442f7a488547365da41e3d88c37f470f90d2e721ca58cabc6ecdd45b15",
+  "/home/gavin/sonar-recon/data/cube_frame_three_dives_v1/frame.json": "ab9515f945816fbcb771de3c660fe5729472a40126a51958124dc089ef7a6aeb"
+}
