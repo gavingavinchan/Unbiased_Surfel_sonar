@@ -46,13 +46,17 @@ try:
    loss=float(.5*(pred-H.target(j)).square().sum()/energy)
   torch.cuda.synchronize();return loss,time.monotonic()-t
  base=[];bt=[]
- for j in range(61):
-  l,t=frame(j);base.append(l);bt.append(t)
+ if '--resume' in sys.argv:
+  old=json.loads((O/'production.json').read_text());base=old['frames'];bt=old['times_s']
+ else:
+  for j in range(61):
+   l,t=frame(j);base.append(l);bt.append(t)
  l0=float(np.sum(base,dtype=np.float64)+pen);assert abs(l0-.22536421484552138)<=1e-9
  dump('production.json',dict(loss=l0,frames=base,times_s=bt,penalty=pen))
  print('PRODUCTION',l0,flush=True)
  # Tiny CPU fixture covers covariance conditioning, support event selection,
  # continuous renormalization, dense deposition, clipping, and point bilinear cells.
+ os.environ['SONAR_DEPOSITION_CHECKPOINT']='0' # fixture-only checkpoint recomputation avoidance
  originals={n:getattr(K.GR,n) for n in ['_condition_sigma_2d','_build_multibin_support_weights_batch','_rasterize_sonar_event_volume_matched_fallback']}
  install(K.GR,PT);K.point_basis=PT.point_basis
  def fixture(x):
@@ -67,6 +71,7 @@ try:
  hook.begin('freeze',trace);ff=fixture(xx);gf=torch.autograd.grad(ff,xx)[0]
  err=float((gf-g).abs().max());assert float(ff)==float(f) and err<1e-10
  dump('fixture.json',dict(production=float(f),capture=float(fc),frozen=float(ff),max_gradient_error=err,gradient=g.tolist(),frozen_gradient=gf.tolist(),decisions=len(trace)))
+ os.environ['SONAR_DEPOSITION_CHECKPOINT']=C['env']['SONAR_DEPOSITION_CHECKPOINT']
  # ray-depth outputs are detached discrete summaries; replay the four operative
  # sample arrays and recompute their arithmetic reduction, never cache fraction.
  rd=K.MEMO.fn
@@ -93,8 +98,8 @@ try:
   if j==3:
    # mandatory prefix: remaining capture, F0, F1, grad F, geomA F/live;
    # optional full and V in sealed shrink order. Include fixture/setup so far.
-   elapsed=time.monotonic()-T;mx=max(captimes[1:]); forecasts={}
-   for name,passes in [('all',22),('drop_V',18),('drop_V_full',14)]:
+   elapsed=time.monotonic()-T+sum(json.loads(p.read_text())['process_s'] for p in (E/'provenance').glob('attempt*_cost.json'));mx=max(captimes[1:]); forecasts={}
+   for name,passes in [('all',23),('drop_V',19),('drop_V_full',15)]:
     forecasts[name]=elapsed+((passes*61)-4)*mx*1.2+20
    dump('forecast.json',dict(elapsed_s=elapsed,pilot_s=captimes,max_s_frame=mx,forecasts_s=forecasts,gate_s=600))
    print('FORECAST',forecasts,flush=True)
