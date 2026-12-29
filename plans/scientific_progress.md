@@ -1059,3 +1059,6 @@ cropped mass normalization, event accumulation and elevation marginalization sta
 The contract rejects compiled-rasterizer mode before dispatch. Native defaults are
 unchanged. This is a bounded numerical approximation, not a measured acoustic law;
 acceptance/rejection and retained failures belong to experiment 456 RESULTS.md.
+
+## 784 numerical diagnostic (Codex)
+Float64 per-frame aggregation reconstructs g_b=N/n_b sum(g_i). Noise fraction and rho are descriptive. Realized full/batch and points-only steps rank STEP/NOISE/POINT risks; boundary crossings void derivative split only. See provenance780/PROTOCOL784.md.

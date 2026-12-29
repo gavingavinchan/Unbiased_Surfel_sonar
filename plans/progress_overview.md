@@ -599,3 +599,6 @@ CPU CI initially failed collection because the new test imported the CUDA extens
 Single opt-in C1 deposition candidate from exact 409, with native replay and
 predeclared forward/shape/per-elevation energy bars. No merge, training, default
 change or ladder advancement. See experiment 456 for the scientific verdict.
+
+## 784 — fixed-state audit (Codex)
+Prepared signed gradient aggregation, historical first-step reproduction, finite differences and four realized clamped probes. No optimizer trajectory or coefficient refit. Source sealed before pilot.
