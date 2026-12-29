@@ -34,16 +34,17 @@ def geometry(c,az,rg):
 
 def vif_gate(frames,a):
  # Gain and ratio Jacobians conditioned on identical 8 point + 12 background nuisance columns.
- D=22;gram=np.zeros((D,D));pipeinfo=np.zeros(12)
+ D=22;gram=np.zeros((D,D));pipeinfo=np.zeros(12);pg=np.zeros((32,32))
  for e,pts,y,mask in frames:
   obj=operator(e,a,1,0);dr=operator(e,a,1.001,0)-operator(e,a,.999,0);dr/=.002
   xx=np.concatenate((obj.reshape(-1,1),dr.reshape(-1,1),pts.reshape(8,-1).T,BG),1)[mask.ravel()];gram+=xx.T@xx
-  for p in range(12):
-   pp=uniform_filter(np.einsum('c,chw->hw',a,e[:,p]),size=3,mode='mirror');pipeinfo[p]+=np.square(pp[mask]).sum()
+  pipes=np.stack([uniform_filter(np.einsum('c,chw->hw',a,e[:,p]),size=3,mode='mirror') for p in range(12)])
+  px=np.concatenate((pipes.reshape(12,-1).T,pts.reshape(8,-1).T,BG),1)[mask.ravel()];pg+=px.T@px
  N=gram[2:,2:];res=gram[:2,:2]-gram[:2,2:]@np.linalg.pinv(N,rcond=1e-10)@gram[2:,:2]
  den=np.diag(res);corr=res/np.sqrt(np.maximum(1e-300,den[:,None]*den[None,:]));vf=np.diag(np.linalg.pinv(corr,rcond=1e-10))
+ ppres=pg[:12,:12]-pg[:12,12:]@np.linalg.pinv(pg[12:,12:],rcond=1e-10)@pg[12:,:12];pipeinfo=np.diag(ppres);pcorr=ppres/np.sqrt(np.maximum(1e-300,pipeinfo[:,None]*pipeinfo[None,:]));pvif=np.diag(np.linalg.pinv(pcorr,rcond=1e-10))
  ok=bool(np.all(den>1e-15) and np.linalg.matrix_rank(corr,tol=1e-10)==2 and max(vf)<=4 and min(pipeinfo)>0)
- return dict(pass_gate=ok,vif=vf,information=den,per_pipe_energy=pipeinfo)
+ return dict(pass_gate=ok,vif=vf,information=den,per_pipe_conditioned_information=pipeinfo,per_pipe_vif=pvif)
 
 def run(tag):
  world,d,h=tag.split('_');half=f'{d}_{h}';t=time.process_time();idx=geo[half]['thinning'][str(stride)];z=np.load(OLD/f'outputs/frames/{tag}.npz');a=z['coef'][:2];frames=[];windows=[];preds=[];signed=[]
