@@ -1,0 +1,7 @@
+harness: 661274b8 (master)
+third_party/Unbiased_Surfel_sonar: d8dea36c5 (remotes/origin/debug-multiframe-r2)
+third_party/Unbiased_Surfel_sonar/submodules/diff-surfel-rasterization: 2f8f2f04d (remotes/origin/sonar-additive-mode)
+third_party/Unbiased_Surfel_sonar/submodules/diff-surfel-rasterization/third_party/glm: 5c46b9c07 (0.9.5.3-2728-g5c46b9c0)
+third_party/Unbiased_Surfel_sonar/submodules/simple-knn: 86710c2d4 (heads/main)
+third_party/neusis: 8f34722d9 (heads/main)
+third_party/sonar_splat: 8a46a2a11 (heads/main)
