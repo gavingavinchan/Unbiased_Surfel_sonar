@@ -55,16 +55,12 @@ def run(tag):
   # Full coefficient reconstruction; float16 local ULP tolerance separately from unquantized channel gate.
   pred=operator(e,a,1,0)+(z['coef'][2:10,None,None]*pts).sum(0)+(BG@z['coef'][10:]).reshape(200,256)
   ref=z['pred'][j];ulp=np.abs(np.spacing(ref)).astype(float);err=np.abs(pred-ref.astype(float));storage.append(float(np.max(err-ulp-1e-6)));assert np.all(err<=ulp+1e-6),'float16 storage parity'
-  bad,win=geometry(z['c2w'][j],az,rg);sat=binary_dilation((e.sum(1)>=1).any(0),structure=np.ones((3,3),bool));m=win.any(0)&~sat
+  wm=np.load(E/f'outputs/windows/{half}/{j}.npz');bad=wm['attachment'];win=wm['windows'];sat=wm['saturated'];m=win.any(0)&~sat
   unmasked.append(int(m.sum()))
   if world=='real':m&=~bad
   frames.append((e,pts,y,m));windows.append(win);preds.append(pred);signed.append(y-pred)
  # prediction-only width is computed before any fit; targets never inform windows or w_leg.
- legwidth=[]
- for p in range(4):
-  val=widths([uniform_filter(np.einsum('c,chw->hw',a,f[0][:,p]),size=3,mode='mirror') for f in frames],[w[p]&f[3] for w,f in zip(windows,frames)])
-  if val is not None:legwidth.append(val)
- wleg=float(np.median(legwidth)) if legwidth else None
+ wleg=json.loads((E/'outputs/prediction_width_seal.json').read_text())['halves'][half]['w_leg_px'][world]
  res=dict(tag=tag,frames=len(idx),a_n=float(a[0]),a_f=float(a[1]),w_leg_px=wleg,storage_max_excess=max(storage),unmasked_pixels=sum(unmasked),masked_pixels=sum(f[3].sum() for f in frames),status={'LEG':'UNAVAILABLE','AZIMUTH':'UNAVAILABLE'},reason=[],measurements_complete=False)
  if res['masked_pixels']==0:res['reason'].append('zero usable target pixels');return finish(res,t)
  gate=vif_gate(frames,a);res['conditioning']=gate
@@ -84,8 +80,86 @@ def run(tag):
  for term,key in (('LEG','leg_pass'),('AZIMUTH','azimuth_pass')):
   if not all(p[key] for p in plants):res['reason'].append(f'{term} realistic-residual planted recovery failed')
  if all(any(not p[key] for p in plants) for key in ('leg_pass','azimuth_pass')):return finish(res,t)
- # Do not manufacture an eligible result if secondary recovery/windows/controls remain unfinished.
- res['reason'].append('remaining width/control/fold gates not executed; implementation unavailable')
+ # Width availability remains independent of the compact-source sigma qualification.
+ counts=[];clipped=[];raw=[]
+ for p in range(12):
+  nrow=0;edge=False;wp=[];wy=[]
+  for f,win,pr,rs in zip(frames,windows,preds,signed):
+   e,pts,y,m=f;mask=win[p]&m;pp=uniform_filter(np.einsum('c,chw->hw',a,e[:,p]),size=3,mode='mirror');other=pr-pp
+   target=np.maximum(y-other,0);rowmass=(pp*mask).sum(1);good=rowmass>1e-12;nrow+=int(good.sum())
+   # Any geometric fan clipping or >5% mass in outermost one degree invalidates width.
+   for row in np.flatnonzero(good):
+    cols=np.flatnonzero(win[p,row]);v=target[row]*mask[row];total=v.sum()
+    if len(cols) and (cols[0]==0 or cols[-1]==255):edge=True
+    if len(cols) and total>0:
+     outer=(np.arange(256)<=cols[0]+1/azstep)|(np.arange(256)>=cols[-1]-1/azstep)
+     if v[outer].sum()/total>.05:edge=True
+   pv=widths([pp],[mask]);yv=widths([target],[mask])
+   if pv is not None and yv is not None and pv>0:wp.append(pv);wy.append(yv)
+  counts.append(nrow);clipped.append(edge);raw.append(float(np.median(wy)/np.median(wp)) if wp else None)
+ res['widths']=dict(usable_frame_rows=counts,clipped=clipped,raw_ratio=raw)
+ informative=[p for p in range(12) if counts[p]>=20 and not clipped[p] and raw[p] is not None]
+ width_ok=len(informative)>=10 and sum(p<4 for p in informative)>=3 and sum(p>=4 for p in informative)>=6
+ if not width_ok:res['reason'].append('AZIMUTH insufficient unclipped informative pipe windows')
+ # Five-fold held-out TRAIN comparisons. Baseline shifts fitted on training only.
+ ts=z['timestamps_ms'][idx];blocks=((ts-z['timestamps_ms'].min())//5000).astype(int);foldrec=[]
+ def sse(ff,a,r,s,sh,v):
+  out=[]
+  for e,pts,y,m in ff:
+   pr=v[0]*operator(e,a,r,s,tuple(sh))+(v[1:9,None,None]*pts).sum(0)+(BG@v[9:]).reshape(200,256);out.append(float(np.square((y-pr)[m]).sum()))
+  return out
+ for fold in range(5):
+  tr=[f for f,b in zip(frames,blocks) if b%5!=fold];te=[f for f,b in zip(frames,blocks) if b%5==fold];tb=[b for b in blocks if b%5==fold]
+  if not tr or not te:res['reason'].append('fold attrition');return finish(res,t)
+  ans=fit(tr,a,azstep,rgstep);sh=tuple(ans['shift']);r=ans['r'];ss=ans['sigma'];models={}
+  for name,rr,sig in [('joint',r,ss),('no_leg',1,ss),('no_azimuth',r,0),('baseline',1,0)]:
+   _,v,_=stats_model(tr,a,rr,sig,sh);models[name]=sse(te,a,rr,sig,sh,v)
+  foldrec.append(dict(fold=fold,fit=ans,blocks=[int(b) for b in tb],sse=models,energy=[float(np.square(f[2][f[3]]).sum()) for f in te]))
+ res['folds']=foldrec
+ if any(v['fit']['bound'] for v in foldrec):res['reason'].append('fold fit bound hit');return finish(res,t)
+ if world=='real' and not geo[half]['control_gate']:res['reason'].append('off-template control fold attrition');return finish(res,t)
+ # Qualification cannot precede controls. Control implementation uses identical fits/masks per translated location.
+ if world=='real':
+  control_rows=[]
+  for side in (-1,1):
+   cf=[];cb=[];real_indices=[]
+   for ii,(j,f,b) in enumerate(zip(idx,frames,blocks)):
+    shifts=geo[half]['spans'][j]['selected'];deg=next((q for q in shifts if np.sign(q)==side),None)
+    if deg is None:continue
+    e,pts,y,m=f;pix=-deg/azstep
+    ec=imshift(e,(0,0,0,pix),order=1,mode='constant',cval=0,prefilter=False);mc=imshift(m.astype(float),(0,pix),order=0,mode='constant',cval=0,prefilter=False)>0
+    cf.append((ec,pts,y,mc));cb.append(b);real_indices.append(ii)
+   if len(np.unique(cb))<5 or any(not any(b%5==fold for b in cb) for fold in range(5)):continue
+   for fold in range(5):
+    tr=[f for f,b in zip(cf,cb) if b%5!=fold];te=[f for f,b in zip(cf,cb) if b%5==fold];ix=[i for i,b in zip(real_indices,cb) if b%5==fold]
+    ans=fit(tr,a,azstep,rgstep)
+    if ans['bound']:res['reason'].append('control fit bound hit');return finish(res,t)
+    ms={}
+    for name,rr,sig in [('joint',ans['r'],ans['sigma']),('no_leg',1,ans['sigma']),('no_azimuth',ans['r'],0)]:
+     _,v,_=stats_model(tr,a,rr,sig,tuple(ans['shift']));ms[name]=sse(te,a,rr,sig,tuple(ans['shift']),v)
+    control_rows.append(dict(side=side,indices=ix,sse=ms))
+  res['controls']=control_rows
+  if not control_rows:res['reason'].append('control attrition');return finish(res,t)
+ for term,key,model in [('LEG','leg_pass','no_leg'),('AZIMUTH','azimuth_pass','no_azimuth')]:
+  if not all(p[key] for p in plants) or (term=='AZIMUTH' and not width_ok):continue
+  kval=[v['fit']['r'] if term=='LEG' else v['fit']['sigma'] for v in foldrec];qual=all(q<=(.6 if world=='twin' else .7) for q in kval) if term=='LEG' else all(q>=1.118*wleg for q in kval)
+  if term=='AZIMUTH' and world=='twin' and min(kval)<1.5:res['reason'].append('twin spread sensitivity below 1.5 pixels');continue
+  gains=[];blockgain={};bden={}
+  for v in foldrec:
+   for b,x,y,den in zip(v['blocks'],v['sse'][model],v['sse']['joint'],v['energy']):
+    if den<=0:continue
+    blockgain[b]=blockgain.get(b,0)+x-y;bden[b]=bden.get(b,0)+den
+  gains=[blockgain[b]/bden[b] for b in blockgain];res[term+'_gain']=float(np.mean(gains)) if gains else None
+  transfer=True
+  if world=='real':
+   cg={}
+   for cr in res['controls']:
+    for i,x,y in zip(cr['indices'],cr['sse'][model],cr['sse']['joint']):cg.setdefault(int(blocks[i]),[]).append(x-y)
+   paired=[(blockgain[b]-np.mean(cg[b]))/bden[b] for b in blockgain if b in cg]
+   if len(paired)<5:res['reason'].append(term+' paired control block attrition');continue
+   rng=np.random.default_rng(758);sample=np.asarray(paired);boots=sample[rng.integers(0,len(sample),(4000,len(sample)))].mean(1);lo=float(np.quantile(boots,.025));res[term+'_control_lower95']=lo;transfer=lo>0
+  res['status'][term]='YES' if qual and gains and np.mean(gains)>0 and transfer else 'NO'
+ res['measurements_complete']=True
  return finish(res,t)
 def finish(res,t):
  res['cpu_s']=time.process_time()-t;dump(E/f"outputs/half/{res['tag']}.json",res);print(res['tag'],res['reason'],flush=True);return res
