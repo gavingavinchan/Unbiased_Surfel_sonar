@@ -25,9 +25,17 @@ class Replay:
         # Keep only the frame-local capture. Replay retains flip-count scalars.
         if self.mode=='capture': self.current[key]=a
         if self.mode=='capture': return value
-        if key not in self.saved: raise RuntimeError('new operative branch '+key)
+        if key not in self.saved:
+            if self.mode=='live':
+                self.flips['identity_new/'+key]=a.new_ones((),dtype=torch.int64)
+                return value
+            raise RuntimeError('new operative branch '+key)
         old=self.saved[key]
-        if a.shape!=old.shape: raise RuntimeError('identity/shape changed '+key)
+        if a.shape!=old.shape:
+            if self.mode=='live':
+                self.flips['identity_shape/'+key]=a.new_ones((),dtype=torch.int64)
+                return value
+            raise RuntimeError('identity/shape changed '+key)
         self.flips[key]=(a!=old).sum()
         if self.mode=='live' or (self.mode=='visibility' and not site.startswith('visibility/')):return value
         return old.to(dtype=value.dtype)
