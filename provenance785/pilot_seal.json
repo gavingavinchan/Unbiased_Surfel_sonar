@@ -1,0 +1,10 @@
+{
+ "scripts/fit785.py": "b8dda9a22e74d3fdd7c148498f2f29eef5af3060ae94c8ba538bd0a791d28708",
+ "scripts/capture785.py": "27046cbad35b07f53e6dd607424b2a99effd7320f13755229c2c90bb9f657105",
+ "scripts/common.py": "3affe7dc23b4bc288905750cba432546df0de66bffade2e5a9b3801afd60497e",
+ "scripts/patch_renderer.py": "6d621495137e956b46ecf5472d96952aa45d6cfb2029ba0bc882154dbef2182c",
+ "scripts/geometry785.py": "c6d480e2abe26fb161b1aeedba6367062066a75a971d17ff8067a4c73abe403b",
+ "fork/gaussian_renderer/__init__.py": "cfc631aa7492a7b46664fc854b58e827f0c3c7838480489549a372683539a7f7",
+ "configs/783-PROTOCOL-amended.md": "430928ec5e15a4b2146b5736f7a176f9539c8dce9838d5e4349fabfb691d17aa",
+ "outputs/geometry.json": "bfcf310ea34fc70f445942665aaf583f418a44d684bd8180767f78f23230d009"
+}
