@@ -1,4 +1,5 @@
 {
+  "outputs/group_norms.json": "3a0e0b4fea6e8dfc2099d06e8452a455f3ebeae01a62a8c340d0f2fd5aa33c11",
   "outputs/readout.json": "8c2fa6b8c23c0a225d2f9ca83a92bb47b6299e7a08f7f0642b1e6faef59a6aa7",
   "outputs/rounding.json": "5ebd6f4d75ea073eb461135fa802e51ef295f3c68aa554e5bd863b901636551d",
   "outputs/gradient.npz": "90cd36a93b80fd7f6e0d97869b9df5aa864934113804c539d896d0caf6c70498",

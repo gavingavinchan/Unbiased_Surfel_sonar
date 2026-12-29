@@ -48,7 +48,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 plt.rcParams.update({'font.size':11})
 colors={'full':'#2374ab','b1':'#e18124','grad':'#2a9d65'};names={'full':'Full Adam','b1':'Batch Adam','grad':'Plain −gradient'}
-fig,axs=plt.subplots(2,1,figsize=(7,8),layout='constrained')
+fig,axs=plt.subplots(2,1,figsize=(7,9),layout='constrained')
 for r in colors:
  for sign in [1,-1]:
   rr=sorted([q for q in rows if q['ray']==r and q['h']*sign>0],key=lambda q:abs(q['h']))
@@ -60,6 +60,6 @@ for r in colors:
 for ax in axs:
  ax.set_xscale('log');ax.set_yscale('symlog',linthresh=.01);ax.set_ylim(-.08,1600);ax.axhline(0,color='black',lw=.7);ax.axhline(1,color='red',ls=':',lw=1);ax.grid(alpha=.2);ax.set_ylabel('Loss change / 0.0001 allowance')
 axs[0].plot([],[],marker='x',c='black',ls='',label='Rounding-limited');axs[0].set_xlabel('h: fraction of saved direction');axs[1].set_xlabel('|gradient · actual displacement|');axs[0].legend(fontsize=8,ncol=2)
-fig.suptitle('Small Adam steps descend; plain-gradient ray rises',fontsize=14);fig.savefig(E/'figs/787_loss_rays.png',dpi=145);plt.close(fig)
-fig,ax=plt.subplots(figsize=(7,4.4),layout='constrained');gr=[q for q in rows if q['ray'].startswith('group_')];ax.bar([q['ray'][6:] for q in gr],[q['delta']/1e-4 for q in gr],color='#677ca6');ax.axhline(1,color='red',ls=':');ax.axhline(0,color='black',lw=.7);ax.set_ylabel('Loss change / 0.0001 allowance');ax.set_title('Each group moved alone by its full Adam step');fig.savefig(E/'figs/787_group_loss.png',dpi=145)
+fig.suptitle('Small Adam steps descend; plain-gradient ray rises',fontsize=14);fig.savefig(E/'figs/787_loss_rays.png',dpi=145,bbox_inches='tight',pad_inches=.15);plt.close(fig)
+fig,ax=plt.subplots(figsize=(7,4.4),layout='constrained');gr=[q for q in rows if q['ray'].startswith('group_')];ax.bar([q['ray'][6:] for q in gr],[q['delta']/1e-4 for q in gr],color='#677ca6');ax.axhline(1,color='red',ls=':');ax.axhline(0,color='black',lw=.7);ax.set_ylabel('Loss change / 0.0001 allowance');ax.set_title('Each group moved alone by its full Adam step');fig.savefig(E/'figs/787_group_loss.png',dpi=145,bbox_inches='tight',pad_inches=.15)
 print(json.dumps(readout,indent=2));print('MATCH',json.dumps(match,indent=2))
