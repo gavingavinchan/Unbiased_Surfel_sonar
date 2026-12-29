@@ -1,0 +1,111 @@
+[
+  {
+    "ray": "full",
+    "h": 0.0001
+  },
+  {
+    "ray": "full",
+    "h": 0.001
+  },
+  {
+    "ray": "full",
+    "h": -0.001
+  },
+  {
+    "ray": "full",
+    "h": -0.01
+  },
+  {
+    "ray": "b1",
+    "h": 0.0001
+  },
+  {
+    "ray": "b1",
+    "h": 0.001
+  },
+  {
+    "ray": "b1",
+    "h": -0.001
+  },
+  {
+    "ray": "b1",
+    "h": -0.01
+  },
+  {
+    "ray": "grad",
+    "h": 0.0001
+  },
+  {
+    "ray": "grad",
+    "h": 0.001
+  },
+  {
+    "ray": "grad",
+    "h": -0.001
+  },
+  {
+    "ray": "grad",
+    "h": -0.01
+  },
+  {
+    "ray": "full",
+    "h": 0.01,
+    "reuse": false
+  },
+  {
+    "ray": "b1",
+    "h": 0.01,
+    "reuse": false
+  },
+  {
+    "ray": "grad",
+    "h": 0.01,
+    "reuse": false
+  },
+  {
+    "ray": "full",
+    "h": 0.1,
+    "reuse": false
+  },
+  {
+    "ray": "b1",
+    "h": 0.1,
+    "reuse": false
+  },
+  {
+    "ray": "grad",
+    "h": 0.1,
+    "reuse": false
+  },
+  {
+    "ray": "full",
+    "h": 1,
+    "reuse": true
+  },
+  {
+    "ray": "b1",
+    "h": 1,
+    "reuse": true
+  },
+  {
+    "ray": "grad",
+    "h": 1,
+    "reuse": false
+  },
+  {
+    "ray": "group_xyz",
+    "h": 1
+  },
+  {
+    "ray": "group_rotation",
+    "h": 1
+  },
+  {
+    "ray": "group_scaling",
+    "h": 1
+  },
+  {
+    "ray": "group_opacity",
+    "h": 1
+  }
+]

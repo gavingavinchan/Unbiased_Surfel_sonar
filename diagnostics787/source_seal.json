@@ -1,0 +1,14 @@
+{
+  "scripts/probe787.py": "ddbe9181d28be22b477f9778faf1c589f84846c5eeb0b26a2ccf11f1d63fc8ed",
+  "scripts/prepare787.py": "058ed48d2a0b8a4cb50aac61f26fa35b84618aed095126a0f937b5fc58ab0f36",
+  "scripts/run.sh": "2054b8ca9be3855361bde4731c646e315d73acb062741bbd32570916f38bef47",
+  "configs/grid.json": "fd13aef9a1313e34cb7934fb0f96b43d6aeb41d0f3a2c8e010dd81cf19fc0720",
+  "configs/PROTOCOL.original.md": "45676cb147ae680853832ab5c1902df35b1864ec7a9c5babfc1d764ec5890c92",
+  "configs/REVIEW.binding.md": "3b45b8f55e25ac0050b8f40e422a54c4c81d8ce3dc63b061db3000f1924421a0",
+  "configs/fit780_nov18_MT_S.json": "8d42df131ded25ff3f1ca887f054b11d7625100d8bc71abf740182babaa4f306",
+  "outputs/rounding.json": "5ebd6f4d75ea073eb461135fa802e51ef295f3c68aa554e5bd863b901636551d",
+  "outputs/directions.npz": "b1ab0be2e330bdda55611bc8ef39baeb9c0c82d351b657b33e0ccd787ab31438",
+  "outputs/theta0.npz": "93949f5731f60bd3155e8bc8c23381070d689ac8071f0cc4368c394878d3dd84",
+  "outputs/gradient.npz": "90cd36a93b80fd7f6e0d97869b9df5aa864934113804c539d896d0caf6c70498",
+  "provenance/inputs.json": "788c7fd5c1597b6fa14073c1d56fcb4788c75b93b76ce053744a6a3c709cad57"
+}
