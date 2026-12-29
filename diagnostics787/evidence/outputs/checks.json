@@ -1,0 +1,152 @@
+[
+  {
+    "index": 0,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  },
+  {
+    "index": 1,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  },
+  {
+    "index": 2,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  },
+  {
+    "index": 3,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  },
+  {
+    "index": 4,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  },
+  {
+    "index": 5,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  },
+  {
+    "index": 6,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  },
+  {
+    "index": 7,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  },
+  {
+    "index": 8,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  },
+  {
+    "index": 9,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  },
+  {
+    "index": 10,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  },
+  {
+    "index": 11,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  },
+  {
+    "index": 12,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  },
+  {
+    "index": 13,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  },
+  {
+    "index": 14,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  },
+  {
+    "index": 15,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  },
+  {
+    "index": 16,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  },
+  {
+    "index": 17,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  },
+  {
+    "index": 18,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  },
+  {
+    "index": 19,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  },
+  {
+    "index": 20,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  },
+  {
+    "index": 21,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  },
+  {
+    "index": 22,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  },
+  {
+    "index": 23,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  },
+  {
+    "index": 24,
+    "finite": true,
+    "state_displacement_identity": true,
+    "dot_identity": true
+  }
+]

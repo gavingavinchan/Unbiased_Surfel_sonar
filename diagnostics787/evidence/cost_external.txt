@@ -1,0 +1,1 @@
+process_wall_s 333.50 cpu_user_s 308.17 cpu_sys_s 25.32 exit 0

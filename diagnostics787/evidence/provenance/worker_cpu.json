@@ -1,0 +1,5 @@
+{
+  "cpu_s": 344.394972,
+  "cap_cpu_s": 1800,
+  "counter": "usage_usec 344394972\nuser_usec 316532946\nsystem_usec 27862025\ncore_sched.force_idle_usec 0\n"
+}

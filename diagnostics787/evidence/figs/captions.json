@@ -1,0 +1,4 @@
+{
+  "787_loss_rays.png": "Loss changes for the simulated PVC cube, starting from saved truth. Blue is full Adam, orange is batch Adam, green is the plain negative gradient; dashed lines reverse direction, open circles reuse saved endpoints, black crosses fail rounding fidelity, and red marks the 0.0001 allowance. A useful local step goes below zero. Some small Adam steps descend, while changing visibility decisions prevent derivative validation.",
+  "787_group_loss.png": "Loss changes when each parameter group of the simulated PVC cube is moved alone by its full saved Adam step. Blue bars show the change in units of the 0.0001 allowance; the red line marks one allowance. Descent would put a bar below zero. These individual changes locate step sensitivity, but adding them does not explain the joint step because the groups interact."
+}
