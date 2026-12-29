@@ -1,0 +1,59 @@
+{
+ "commands": {
+  "geometry_cost.txt": {
+   "cpu_s": 2.08,
+   "wall_s": 2.09
+  },
+  "pilot_failed_cost.txt": {
+   "cpu_s": 2.26,
+   "wall_s": 2.27
+  },
+  "pilot_cost.txt": {
+   "cpu_s": 5.74,
+   "wall_s": 5.75
+  },
+  "fit_benchmark_cost.txt": {
+   "cpu_s": 0.84,
+   "wall_s": 0.85
+  },
+  "attachment_cost.txt": {
+   "cpu_s": 8.41,
+   "wall_s": 3.21
+  },
+  "bench_all_cost.txt": {
+   "cpu_s": 10.950000000000001,
+   "wall_s": 4.02
+  },
+  "capture_cost.txt": {
+   "cpu_s": 54.86,
+   "wall_s": 54.87
+  },
+  "windows_cost.txt": {
+   "cpu_s": 117.6,
+   "wall_s": 46.61
+  },
+  "regression_cost.txt": {
+   "cpu_s": 2.95,
+   "wall_s": 2.96
+  },
+  "science_cost.txt": {
+   "cpu_s": 524.4,
+   "wall_s": 157.59
+  },
+  "media_cost.txt": {
+   "cpu_s": 0.77,
+   "wall_s": 0.77
+  },
+  "exports_cost.txt": {
+   "cpu_s": 0.9099999999999999,
+   "wall_s": 0.93
+  }
+ },
+ "measured_cpu_s": 731.7699999999999,
+ "prior_783_cpu_reservation_s": 30,
+ "closure_and_unmetered_cpu_reservation_s": 100,
+ "charged_cpu_s": 861.7699999999999,
+ "gpu_process_s": 65.85,
+ "gpu_cap_s": 600,
+ "cpu_cap_s": 5400
+}
