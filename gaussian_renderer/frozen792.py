@@ -25,21 +25,26 @@ class Replay:
         # Keep only the frame-local capture. Replay retains flip-count scalars.
         if self.mode=='capture': self.current[key]=a
         if self.mode=='capture': return value
+        live_choice = self.mode=='live' or (self.mode=='visibility' and not site.startswith('visibility/'))
         if key not in self.saved:
-            if self.mode=='live':
+            if live_choice:
                 self.flips['identity_new/'+key]=a.new_ones((),dtype=torch.int64)
                 return value
             raise RuntimeError('new operative branch '+key)
         old=self.saved[key]
         if a.shape!=old.shape:
-            if self.mode=='live':
+            if live_choice:
                 self.flips['identity_shape/'+key]=a.new_ones((),dtype=torch.int64)
                 return value
             raise RuntimeError('identity/shape changed '+key)
         self.flips[key]=(a!=old).sum()
-        if self.mode=='live' or (self.mode=='visibility' and not site.startswith('visibility/')):return value
+        if live_choice:return value
         return old.to(dtype=value.dtype)
     def summary(self):
+        if self.mode=='visibility':
+            for key,old in self.saved.items():
+                if key not in self.flips and not key.startswith('visibility/'):
+                    self.flips['identity_missing/'+key]=old.new_ones((),dtype=torch.int64)
         keys=list(self.flips)
         if not keys:return {}
         vals=torch.stack([self.flips[k] for k in keys]).cpu().tolist()
@@ -123,6 +128,9 @@ class Transform(ast.NodeTransformer):
         n=self.generic_visit(n);return self.call(n,'pick',[n])
     def visit_Assign(self,n):
         n=self.generic_visit(n)
+        if any(isinstance(t,ast.Name) and t.id=='visible_idx' for t in n.targets):
+            record=ast.Assign([ast.Attribute(ast.Name('_H788',ast.Load()),'original_ids',ast.Store())],ast.Name('visible_idx',ast.Load()))
+            return [n,ast.copy_location(record,n)]
         if any(isinstance(t,ast.Name) and t.id in ('visible_mask','in_fov') for t in n.targets):n.value=self.call(n,'pick',[n.value])
         if any(isinstance(t,ast.Name) and t.id in ('incidence','cosine','angular','beam','intensity') for t in n.targets):
             target=next(t for t in n.targets if isinstance(t,ast.Name))
