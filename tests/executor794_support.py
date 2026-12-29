@@ -39,8 +39,8 @@ def selector(rows,continuous):
   mass=sum(abs(rows[i]['live']-rows[i]['base']) for i in ix)/total if total else 0.
   live=sum(rows[i]['live']-rows[i]['base'] for i in ix); frozen=sum(rows[i]['frozen']-rows[i]['base'] for i in ix)
   error=abs(frozen-live)/max(abs(live),1e-300)
-  maxerr=max([abs(rows[i]['frozen']-rows[i]['live']) for i in ix],default=math.inf)
-  return dict(frames=ix,mass=mass,aggregate_change_relative_error=error,max_frame_error=maxerr,passed=bool(ix) and mass>=.5 and maxerr<=1e-9 and error<=.1)
+  maxerr=max([abs(rows[i]['frozen']-rows[i]['live']) for i in ix],default=None)
+  return dict(frames=ix,mass=mass,aggregate_change_relative_error=error,max_frame_error=maxerr,passed=bool(ix) and mass>=.5 and maxerr is not None and maxerr<=1e-9 and error<=.1)
  strict=evaluate(False);category=evaluate(True);which='strict' if strict['mass']>=.5 else 'category'
  return dict(strict=strict,category=category,selected=which,passed=(strict if which=='strict' else category)['passed'])
 
