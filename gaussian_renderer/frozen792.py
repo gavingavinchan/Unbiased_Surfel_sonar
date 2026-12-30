@@ -11,7 +11,7 @@ import torch
 Pair = namedtuple('Pair', 'values indices')
 class Replay:
     def __init__(self):
-        self.mode='off'; self.saved={}; self.current={}; self.count={}; self.flips={}
+        self.admission_key='render_sonar/212/pick:0'; self.mode='off'; self.saved={}; self.current={}; self.count={}; self.flips={}
     def begin(self, mode, saved=None):
         self.mode=mode; self.saved={} if saved is None else saved
         self.current={}; self.count={}; self.flips={}
@@ -25,7 +25,7 @@ class Replay:
         # Keep only the frame-local capture. Replay retains flip-count scalars.
         if self.mode=='capture': self.current[key]=a
         if self.mode=='capture': return value
-        live_choice = self.mode=='live' or (self.mode=='visibility' and not site.startswith('visibility/'))
+        live_choice = self.mode=='live' or (self.mode in ('visibility','va') and not site.startswith('visibility/'))
         if key not in self.saved:
             if live_choice:
                 self.flips['identity_new/'+key]=a.new_ones((),dtype=torch.int64)
@@ -40,8 +40,27 @@ class Replay:
         self.flips[key]=(a!=old).sum()
         if live_choice:return value
         return old.to(dtype=value.dtype)
+    def admission(self,value,projection,footprints):
+        picked=self.pick('render_sonar/212/pick',value)
+        # The original AST key is derived below by install, preserving F hashes.
+        if self.mode not in ('va','live','capture'):return picked
+        fixed=value if self.mode=='capture' else self.saved[self.admission_key]
+        dropped=fixed & ~value
+        entered=value & ~fixed
+        changed=torch.where(value!=fixed)[0]
+        self.admission_record=dict(live_ids=torch.where(value)[0].cpu().tolist(),fixed_ids=torch.where(fixed)[0].cpu().tolist(),entered=torch.where(entered)[0].cpu().tolist(),dropped=torch.where(dropped)[0].cpu().tolist(),causes={})
+        for i in changed.cpu().tolist():
+            self.admission_record['causes'][str(i)]={k:bool(getattr(projection,k)[i]) for k in ['valid','in_fov','in_front','in_bounds']}
+            self.admission_record['causes'][str(i)]['skipped']=bool(footprints['skipped'][i])
+        bad=dropped & footprints['skipped']
+        finite=torch.isfinite(footprints['mu_2d']).all(-1) & torch.isfinite(footprints['sigma_2d']).all((-1,-2))
+        bad=bad | (fixed & ~finite)
+        if self.mode=='va' and bool(bad.any()):
+            from .admission798 import DomainLimit
+            raise DomainLimit('baseline footprint invalid for original IDs '+str(torch.where(bad)[0].cpu().tolist()))
+        return fixed.to(value.dtype) if self.mode=='va' else picked
     def summary(self):
-        if self.mode=='visibility':
+        if self.mode in ('visibility','va'):
             for key,old in self.saved.items():
                 if key not in self.flips and not key.startswith('visibility/'):
                     self.flips['identity_missing/'+key]=old.new_ones((),dtype=torch.int64)
@@ -131,7 +150,7 @@ class Transform(ast.NodeTransformer):
         if any(isinstance(t,ast.Name) and t.id=='visible_idx' for t in n.targets):
             record=ast.Assign([ast.Attribute(ast.Name('_H788',ast.Load()),'original_ids',ast.Store())],ast.Name('visible_idx',ast.Load()))
             return [n,ast.copy_location(record,n)]
-        if any(isinstance(t,ast.Name) and t.id in ('visible_mask','in_fov') for t in n.targets):n.value=self.call(n,'pick',[n.value])
+        if any(isinstance(t,ast.Name) and t.id in ('visible_mask','in_fov') for t in n.targets):n.value=(ast.Call(ast.Attribute(ast.Name('_H788',ast.Load()),'admission',ast.Load()),[n.value,ast.Name('projection',ast.Load()),ast.Name('footprints',ast.Load())],[]) if any(isinstance(t,ast.Name) and t.id=='visible_mask' for t in n.targets) else self.call(n,'pick',[n.value]))
         if any(isinstance(t,ast.Name) and t.id in ('incidence','cosine','angular','beam','intensity') for t in n.targets):
             target=next(t for t in n.targets if isinstance(t,ast.Name))
             obs=ast.Expr(self.call(n,'observe',[ast.Name(target.id,ast.Load())]))
