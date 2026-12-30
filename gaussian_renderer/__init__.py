@@ -1683,7 +1683,10 @@ def render_sonar(
             eps_dir = torch.full_like(delta_c, 16.0 * u32 * max(1.0, rnorm))
             if os.environ.get("SONAR_SOFT802") == "1":
                 if os.environ.get("SONAR_SOFT804_RECOMPUTE") == "1":
-                    from .soft804 import visibility as ray_depth_visibility
+                    if os.environ.get("SONAR_SOFT804_MEMO") == "1":
+                        from .soft804 import MEMO as ray_depth_visibility
+                    else:
+                        from .soft804 import visibility as ray_depth_visibility
                 else:
                     from .soft802 import visibility as ray_depth_visibility
             ray_depth_fraction, ray_depth_diagnostics = ray_depth_visibility(

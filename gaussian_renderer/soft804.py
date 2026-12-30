@@ -67,3 +67,20 @@ def visibility(c,u,v,s,rho,*,all_pairs=False,chunk=8192,recompute=True,stats=Non
  assert torch.isfinite(out).all()
  if stats is not None:stats.update(pairs=pair_count,max_chunk_pairs=max_chunk_pairs,samples=P)
  return out.to(dtype),dict(soft802=True,soft804_recompute=bool(recompute),pairs=pair_count)
+
+
+class _FrameMemo:
+ """Share one S visibility evaluation between the two channel renders of one frame when inputs are bitwise identical,
+ exactly as core771.MEMO does for the hard production path (802's S import bypassed that memo and evaluated the
+ identical function twice). Values are identical by construction; only compute changes. Callers reset key per frame."""
+ def __init__(self,fn):self.fn=fn;self.key=None;self.val=None;self.hits=0;self.calls=0
+ def __call__(self,*a,**k):
+  self.calls+=1;rep=k.get('representation_error')
+  if self.key is not None and len(a[0])==len(self.key[0][0]) and all(torch.equal(x,y) for x,y in zip(a,self.key[0])) \
+     and (rep is None or all(torch.equal(x,y) for x,y in zip(rep,self.key[1]))) and torch.is_grad_enabled()==self.key[2]:
+   self.hits+=1;return self.val[0],dict(self.val[1])
+  y,d=self.fn(*a,**k)
+  self.key=(tuple(x.detach().clone() for x in a),tuple(x.detach().clone() for x in rep) if rep is not None else (),torch.is_grad_enabled());self.val=(y,d)
+  return y,dict(d)
+
+MEMO=_FrameMemo(visibility)
