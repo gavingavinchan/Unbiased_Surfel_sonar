@@ -55,9 +55,10 @@ def visibility(c,u,v,s,rho,*,all_pairs=False,chunk=8192,**kw):
   first=int(ps.min());last=int(ps.max())+1;count=last-first
   k,near,tie,selfpair=pair_terms(c,u,v,half,n,adm,p,src,ps,pj)
   local=ps-first;pair_count+=len(ps)
-  product=torch.ones(count,device=c.device,dtype=torch.float64).scatter_reduce(0,local,torch.where(selfpair,torch.ones_like(k),1-k*near),reduce='prod',include_self=True)
-  denom=torch.zeros_like(product).index_add(0,local,torch.where(selfpair,k,k*tie))
-  numerator=torch.zeros_like(product).index_add(0,local,torch.where(selfpair,k,torch.zeros_like(k)))
+  lengths=torch.bincount(local,minlength=count)
+  product=torch.segment_reduce(torch.where(selfpair,torch.ones_like(k),1-k*near),'prod',lengths=lengths)
+  denom=torch.segment_reduce(torch.where(selfpair,k,k*tie),'sum',lengths=lengths)
+  numerator=torch.segment_reduce(torch.where(selfpair,k,torch.zeros_like(k)),'sum',lengths=lengths)
   ids=torch.arange(first,last,device=c.device);pn=p[ids].norm(dim=-1)
   g=H(((n[src[ids]]*p[ids]).sum(-1).abs()/pn-math.sin(ANGLE))/math.sin(ANGLE))*H(pn/DEPTH)
   zero=denom==0
