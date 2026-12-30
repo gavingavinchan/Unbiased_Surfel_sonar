@@ -1666,7 +1666,7 @@ def render_sonar(
             w2v64 = get_scaled_world_to_view_transform(
                 viewpoint_camera, scale_factor=scale_factor,
                 sonar_extrinsic=sonar_extrinsic, dtype=torch.float64)
-            xyz64 = means3D.detach()[visible_idx].to(torch.float64)
+            xyz64 = (means3D if os.environ.get("SONAR_SOFT802") == "1" else means3D.detach())[visible_idx].to(torch.float64)
             if scale_factor is not None:
                 xyz64 = float(scale_factor.scale) * xyz64
             R64 = w2v64[:3, :3]
@@ -1681,6 +1681,8 @@ def render_sonar(
             # Orientation: re-encoding + float32 getter normalization give
             # |dq|/|q| <= 4 u32; induced rotation angle <= 2|dq|/|q|; x2 margin.
             eps_dir = torch.full_like(delta_c, 16.0 * u32 * max(1.0, rnorm))
+            if os.environ.get("SONAR_SOFT802") == "1":
+                from .soft802 import visibility as ray_depth_visibility
             ray_depth_fraction, ray_depth_diagnostics = ray_depth_visibility(
                 centres64, local_u, local_v,
                 physical_scales[visible_idx].to(torch.float64), opacity[visible_idx],
